@@ -48,7 +48,7 @@ async function mAna() {
     h('p.soluk', {}, 'OBD-II kodun varsa açıklamaya ekle. Örneğin P0480.'),
     sesli(kutu),
     h('div.altta', {}, h('button.dugme', {}, 'Ustamı bul'))),
-    aracFormu(),
+    // aracFormu(), NHTSA kutusu gizli: ABD verisi, eşleştirmede kullanılmıyor.
   );
 }
 

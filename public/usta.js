@@ -197,7 +197,7 @@ function uCozum() {
           ...s.sonuclar.map(cozumKarti)].filter(Boolean));
       } finally { b.disabled = false; b.textContent = 'Çözüm ara'; }
     }) }, sesli(kutu), h('button.dugme', {}, 'Çözüm ara')),
-    sonuc, aracFormu(),
+    sonuc, // aracFormu(), NHTSA kutusu gizli
   );
 }
 function cozumKarti(v) {
