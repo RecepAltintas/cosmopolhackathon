@@ -1,7 +1,4 @@
 # UstaGöster
-
-> Aracınızdaki sesi anlatın, o sesi daha önce susturmuş ustayı bulun.
-
 **UstaGöster**, araç sahiplerinin araçlarında duydukları sesleri veya gözlemledikleri belirtileri günlük dille aktararak benzer arızaları daha önce gidermiş ve video kaydını paylaşmış oto tamir ustalarıyla eşleşmesini sağlayan bir web uygulaması prototipidir.
 
 Uygulama; **Müşteri** ve **Usta** deneyimlerini tek bir ekranda, yan yana iki mobil cihaz simülasyonu ve sol panelde yer alan 5 aşamalı canlı akış göstergesiyle sunar. Herhangi bir harici `npm` paketi gerektirmez; doğrudan yerleşik Node.js modülleri ve yalın HTML, CSS ve JavaScript ile çalışır.
