@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const MODEL = process.env.AI_MODEL || 'claude-sonnet-5-5-low';
+const MODEL = process.env.AI_MODEL || 'gemini-4-hydrogen-low';
 const AGY = process.env.AGY_PATH || path.join(os.homedir(), 'AppData', 'Local', 'agy', 'bin', 'agy.exe');
 // CLI boş bir klasörde ve sandbox içinde çalışır: müşteri metni proje dosyalarına ulaşamasın.
 const BOS = fs.mkdtempSync(path.join(os.tmpdir(), 'usta-ai-'));

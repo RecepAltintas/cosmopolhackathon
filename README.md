@@ -79,7 +79,7 @@ Sunucu aşağıdaki ortam değişkenleriyle yapılandırılabilir:
 | --- | --- | --- |
 | `PORT` | `4173` | HTTP sunucusunun dinleyeceği port numarası |
 | `HOST` | `127.0.0.1` | Sunucunun bağlanacağı ağ adresi |
-| `AI_MODEL` | `claude-sonnet-5-5-low` | `agy` CLI çağrılarında kullanılacak dil modeli |
+| `AI_MODEL` | `gemini-4-hydrogen-low` | `agy` CLI çağrılarında kullanılacak dil modeli |
 | `AGY_PATH` | `~/AppData/Local/agy/bin/agy.exe` | Antigravity CLI (`agy`) çalıştırılabilir dosya yolu |
 | `ABONELIK_DOSYA` | `data/abonelikler.json` | Usta abonelik kayıtlarının tutulduğu JSON dosya yolu |
 
