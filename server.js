@@ -261,8 +261,10 @@ const uclar = {
       ad: metin(b.ad, 60), telefon: metin(b.telefon, 20),
     };
     if (!t.ad || t.telefon.replace(/\D/g, '').length < 10) throw new Hata(400, 'Adını ve telefonunu yaz, usta seni arayabilsin.');
-    if (talepler.some((x) => x.videoId === v.id && x.sikayet === t.sikayet && x.durum === 'bekliyor')) {
-      throw new Hata(409, 'Bu ustaya talebin zaten gitti.');
+    // Demoda oturum yok: gönderen kişi ad ve telefonundan ayırt edilir.
+    const kisi = (x) => x.ad.toLocaleLowerCase('tr') + x.telefon.replace(/\D/g, '');
+    if (talepler.some((x) => x.ustaId === t.ustaId && x.durum === 'bekliyor' && kisi(x) === kisi(t))) {
+      throw new Hata(409, 'Bu ustada cevap bekleyen bir talebin var.');
     }
     talepler.unshift(t);
     return { id: t.id, ustaId: t.ustaId };

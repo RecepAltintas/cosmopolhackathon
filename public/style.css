@@ -198,3 +198,5 @@ legend { margin-bottom: 8px; font: 600 18px/1.2 var(--baslik); }
 .yildiz.dolu { color: #e8a500; }
 form.kutu textarea { background: var(--zemin); }
 .onayli { margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: #d4f0e0; color: #0e4a2c; font-size: 13px; font-weight: 600; }
+
+.eslesme { font-size: 14px; line-height: 1.38; }

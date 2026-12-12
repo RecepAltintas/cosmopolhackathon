@@ -12,7 +12,7 @@ Uygulama; **Müşteri** ve **Usta** deneyimini tek ekranda, yan yana iki telefon
 
 ### Müşteri Tarafı
 - **Dokunarak arıza tarifi:** Araç şemasında bir veya birden fazla yer seçilir. En fazla 3 belirti (tık tık ses, uğultu, titreme…) ve 3 zaman (virajda, kasiste…) işaretlenir. Yazmak isteğe bağlıdır.
-- **Sesle Anlatım:** Tarayıcı destekliyorsa (`Web Speech API`, `tr-TR`) mikrofondan konuşarak şikâyet yazdırılabilir.
+- **Sesle Anlatım (şu an kapalı):** `public/parcalar.js` içindeki `MIKROFON` değeri `true` yapılırsa, tarayıcı destekliyorsa (`Web Speech API`, `tr-TR`) mikrofondan konuşarak şikâyet yazdırılabilir.
 - **Anlam odaklı eşleştirme:** Yapay zekâ kelime birebir tutmasa da belirtiyi anlamından yakalar (ör. *"tık tık"* ve *"takırtı"*). Eksik bilgi varsa tek soru sorar. Fren, direksiyon, hararet, yakıt kokusu veya duman gibi durumlarda güvenlik uyarısı gösterir. Yapay zekâya ulaşılamasa da belirgin tehlikelerde sabit bir uyarı çıkar.
 - **Ne olabilir?:** Olası nedenler parçanın adı, sesin neden çıktığı ve ustanın bunu nasıl kontrol ettiğiyle açıklanır. Modelin genel bilgisidir, teşhis değildir.
 - **Arıza kodu:** Şikâyete `P0480` gibi bir OBD-II kodu yazılırsa kodun anlamı eşleştirmeye katılır.

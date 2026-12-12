@@ -50,7 +50,9 @@ const nedenListesi = (liste = []) => liste.length > 0 && h('section.nedenler', {
 const bas = (hedef, el) => { $(hedef).replaceChildren(...el.flat().filter(Boolean)); $(hedef).scrollTop = 0; };
 
 // Metin kutusuna mikrofon ekler. Tarayıcı desteklemiyorsa kutuyu olduğu gibi döndürür.
+const MIKROFON = false; // Şimdilik kapalı. Geri açmak için true yap.
 function sesli(hedef) {
+  if (!MIKROFON) return hedef;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return hedef;
   let sr = null;

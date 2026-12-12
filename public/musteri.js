@@ -84,7 +84,9 @@ function mSonuc() {
     !s.sonuclar.length && h('p', {}, 'Sesin nereden ve ne zaman geldiğini ekleyip tekrar dene.'),
     s.sonuclar.map((v, i) => h('button.eslesen' + (i ? '' : '.ilk'), { onclick: () => mDetay(v) },
       h('span.resim', {}, bolgeAraba(v.bolge)),
-      h('span.ic', {}, h('h3', {}, v.belirti), h('span.fiyat', {}, fiyat(v)),
+      h('span.ic', {}, h('h3', {}, v.belirti),
+        v.eslesme && h('span.eslesme', {}, h('strong', {}, 'Neden bu usta? '), v.eslesme),
+        h('span.fiyat', {}, fiyat(v)),
         v.dogrulanan > 0 && h('span.soluk', {}, v.dogrulanan + ' doğrulanmış iş'),
         h('span.satir', {}, puan(v.yorumlar), h('span.puan', {}, v.semt))))),
     s.sonuclar.length > 0 && h('p.soluk', {}, 'Benzer belirtili tamirler, teşhis değil. Arızayı usta arabayı görünce söyler.'),
@@ -104,6 +106,7 @@ function mDetay(v) {
       h('div.hikaye', {},
         h('dl', {}, [['Araç', v.arac], ['Sorun', v.neden], ['Çözüm', v.cozum]].filter((x) => x[1]).flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])),
         bolgeAraba(v.bolge)),
+      v.eslesme && h('p.eslesme', {}, h('strong', {}, 'Neden bu usta? '), v.eslesme),
       v.video && h('p.kilit', {}, ikon('kilit'), 'Videosu, usta kabul edince açılır')),
     h('div.satir', {}, h('div', {}, h('p.soluk', {}, 'Benzer işin fiyatı'), h('p.fiyat', {}, fiyat(v))), puan(v.yorumlar)),
     h('form', { onsubmit: dene(async (e) => {
