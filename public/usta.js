@@ -24,13 +24,17 @@ function uTalepler() {
   const t = U.veri.talepler;
   uEkran(
     h('h1', {}, t.some((x) => x.durum === 'bekliyor') ? 'Yeni müşterin var' : 'Müşteri talepleri'),
+    paketOzeti(),
     !t.length && h('div.bos', {}, araba(), h('p', {}, 'Henüz talep yok. Videona benzer bir arıza yazan müşteri seni seçince burada görürsün.')),
     t.map((x) => h('article.talep', {},
       h('div.bas', {}, h('div.yigin', {}, h('h2', {}, x.ozet), h('p.soluk', {}, `“${x.sikayet}”`)), bolgeAraba(x.bolge)),
       x.benzer && h('p', {}, h('span.soluk', {}, 'Seni bulduran işin: '), x.benzer),
-      x.durum === 'bekliyor' && h('button.dugme', { onclick: () => uOdeme(x) }, `${U.veri.ucret} TL öde, müşteriyi al`),
+      x.durum === 'bekliyor' && (U.veri.abonelik.uygun
+        ? h('button.dugme', { onclick: dene(() => uYanit(x, true)) }, 'İşi kabul et')
+        : h('button.dugme', { onclick: paketSec }, 'Kabul etmek için paket seç')),
       x.durum === 'bekliyor' && h('button.duz', { onclick: dene(() => uYanit(x, false)) }, 'Bu işi almıyorum'),
       x.durum === 'kabul' && h('div.acildi', {}, h('strong', {}, x.ad), h('p.tel', {}, x.telefon)),
+      x.durum === 'kabul' && uZiyaret(x),
       x.durum === 'red' && h('p.soluk', {}, 'Bu işi almadın, ücret ödemedin.'))),
   );
 }
@@ -41,19 +45,59 @@ async function uYanit(t, kabul) {
   if (M.ekran === 'ana') await mAna();
   bildir(kabul ? 'Müşterinin telefonu açıldı.' : 'Talep reddedildi.');
 }
-function uOdeme(t) {
-  uEkran(
-    geri('Talepler', uTalepler),
-    h('div.makbuz', {}, h('b', {}, `${U.veri.ucret} TL`), h('span', {}, 'müşteri bağlantı ücreti')),
-    h('h2', {}, t.ozet),
-    h('p', {}, 'Ödeyince müşterinin adı ve telefonu açılır, senin bilgilerin de müşteriye gider.'),
-    h('button.dugme', { onclick: dene(async (e) => {
-      const b = e.currentTarget;
-      b.disabled = true;
-      try { await uYanit(t, true); } finally { b.disabled = false; }
-    }) }, 'Öde ve kabul et'),
-    h('p.soluk', {}, 'Demo: gerçek ödeme alınmaz.'),
-  );
+function paketOzeti() {
+  const a = U.veri.abonelik;
+  const tarih = new Date(a.son).toLocaleDateString('tr-TR', { dateStyle: 'long' });
+  return h('button.paketOzet', { onclick: paketSec },
+    h('strong', {}, !a.aktif ? (a.deneme ? 'Ücretsiz Premium sona erdi' : 'Aboneliğin sona erdi') :
+      !a.uygun ? 'Aylık iş hakkın doldu' : a.deneme ? 'İlk 3 ay ücretsiz Premium' : a.ad),
+    h('span', {}, a.uygun ? (a.limit ? (a.limit - a.kullanilan) + ' iş hakkı' : 'Sınırsız iş') + ' · ' + tarih + ' tarihine kadar' : 'Yeni iş almak için paket seç'),
+    h('b', {}, 'Paketleri gör →'));
+}
+
+function paketSec() {
+  const a = U.veri.abonelik;
+  const id = U.id;
+  uEkran(geri('Geri', uCiz), h('h1', {}, 'Usta paketleri'),
+    h('p.soluk', {}, a.uygun ? 'Mevcut süren veya iş hakkın bitince paket seçebilirsin.' :
+      'Yeni iş almak ve aramalarda görünmek için bir paket seç. Mevcut işlerine erişebilirsin.'),
+    U.veri.paketler.map(p => h('article.talep', {},
+      h('h2', {}, p.ad),
+      h('strong.fiyat', {}, tl(p.fiyat) + ' / ay'),
+      h('p', {}, p.limit ? 'Ayda ' + p.limit + ' iş kabulü' : 'Sınırsız iş kabulü'),
+      a.uygun ? a.paket === p.id && h('strong.acildi', {}, a.deneme ? 'Ücretsiz denemedesin' : 'Mevcut paketin') :
+        h('button.dugme', { onclick: () => {
+          uEkran(geri('Paketler', paketSec), h('h1', {}, p.ad),
+            h('div.makbuz', {}, h('b', {}, tl(p.fiyat)), h('span', {}, '1 aylık abonelik')),
+            h('p', {}, 'Demo satın alma. Gerçek ödeme alınmaz. Otomatik yenileme yok.'),
+            h('button.dugme', { onclick: dene(async () => {
+              await api('abone', { ustaId: id, paket: p.id });
+              await ustaSec(id, 'talepler');
+              bildir(p.ad + ' aboneliğin başladı.');
+            }) }, 'Satın al (demo)'));
+        } }, p.ad + ' seç'))),
+    a.deneme && a.aktif && h('button.duz', { onclick: dene(async () => {
+      await api('deneme-bitir', { ustaId: id });
+      await ustaSec(id, 'talepler');
+      paketSec();
+    }) }, 'Demo · 3 ay sonrasını göster'));
+}
+
+async function uIslem(t) {
+  await api('geldi', { id: t.id, ustaId: U.id });
+  await ustaSec(U.id);
+  if (M.ekran === 'ana') await mAna();
+  if (M.ekran === 'iletisim' && M.talepId === t.id) {
+    mIletisim((await api('taleplerim')).find(x => x.id === t.id));
+  }
+}
+
+function uZiyaret(t) {
+  if (t.dogrulandi) return h('p.acildi', {}, 'Ziyaret doğrulandı');
+  if (t.geldi) return h('p.soluk', {}, 'Müşteri onayı bekleniyor.');
+  return h('div.yigin', {},
+    t.gittim && h('p', {}, 'Müşteri ziyaretini onayladı.'),
+    h('button.dugme', { onclick: dene(() => uIslem(t)) }, 'Müşteri geldi, ödemeyi aldım'));
 }
 
 function uVideolar() {
@@ -136,7 +180,7 @@ function uCozum() {
   const sonuc = h('div.yigin', { 'aria-live': 'polite' });
   uEkran(
     h('h1', {}, 'Takıldığın arızayı sor'),
-    h('p.soluk', {}, 'Videosunu ustalara açanların ne yaptığını gör.'),
+    h('p.soluk', {}, 'Belirtiyi veya OBD-II kodunu yaz. Örneğin P0480.'),
     h('form', { onsubmit: dene(async (e) => {
       e.preventDefault();
       const b = e.submitter;
@@ -148,11 +192,12 @@ function uCozum() {
         sonuc.replaceChildren(...[
           !s.sonuclar.length && h('p.kutu', {}, 'Ustalara açık videolarda benzeri yok. Aracı ve ne zaman olduğunu ekleyip tekrar dene.'),
           s.kaynak === 'yedek' && h('p.kutu', {}, 'Yapay zekâya ulaşılamadı, sonuçlar kelime benzerliğine göre.'),
+          ...obdKartlari(s.obd),
           nedenListesi(s.nedenler),
           ...s.sonuclar.map(cozumKarti)].filter(Boolean));
       } finally { b.disabled = false; b.textContent = 'Çözüm ara'; }
     }) }, sesli(kutu), h('button.dugme', {}, 'Çözüm ara')),
-    sonuc,
+    sonuc, aracFormu(),
   );
 }
 function cozumKarti(v) {
@@ -173,6 +218,8 @@ function uProfil() {
   uEkran(
     kimlik(u.dukkan, `${u.ad}, ${u.yil} yıllık usta`),
     h('div.olcum', {}, h('div', {}, h('b', {}, topla('izlenme')), 'video incelemesi'), h('div', {}, h('b', {}, topla('musteri')), 'gelen müşteri')),
+    paketOzeti(),
+    h('p.kutu', {}, U.veri.dogrulanan + ' doğrulanmış iş · Aynı uyumdaki sonuçlarda daha çok doğrulanmış iş seni öne çıkarır.'),
     h('p.soluk', {}, 'Başlangıç sayıları ve yorumlar örnek veridir.'),
     h('div.kutu', {}, h('h3', {}, u.uzmanlik), h('p', {}, `${u.adres}, ${u.semt}`), h('p', {}, u.telefon), h('p.kilit.soluk', {}, ikon('kilit'), 'Sen kabul edince müşteriye açılır')),
     puan(u.yorumlar),

@@ -18,7 +18,7 @@ Uygulama; **Müşteri** ve **Usta** deneyimini tek ekranda, yan yana iki telefon
 - **Onay Sonrası İletişim:** Usta talebi kabul ettiğinde iletişim bilgileri, hazır WhatsApp mesajı bağlantısı ve benzer tamirin YouTube videosu açılır.
 
 ### Usta Tarafı
-- **Talepler:** Gelen müşteri taleplerini belirti özeti ve eşleşen kendi işi üzerinden inceler. Kabul öncesinde müşterinin adı ve telefonu gizlidir. **50 TL** bağlantı ücreti (demo simülasyonu) ile işi kabul edip iletişime geçebilir veya ücretsiz olarak reddedebilir.
+- **Talepler:** Gelen müşteri taleplerini belirti özeti ve eşleşen kendi işi üzerinden inceler. Kabul öncesinde müşterinin adı ve telefonu gizlidir. İş başına ücret alınmaz. Müşteri “Ustaya gittim”, usta da tahsilat sonrası “Müşteri geldi, ödemeyi aldım” ile onay verir. Sıra fark etmez. İki onayla birlikte iş bir kez sayılır. Aynı uyum seviyesinde daha fazla doğrulanmış işi olan usta önce gösterilir.
 - **Videolarım:** Ekli tamir videolarını, inceleme/müşteri sayılarını takip eder ve video silebilir. Yeni bir YouTube / YouTube Shorts linki ve kısa bir anlatım (veya transkript) girerek yapay zekâ desteğiyle otomatik arıza kartı oluşturup yayınlayabilir.
 - **Çözüm Ara:** Ustanın kendisi de takıldığı bir arızayı arayarak diğer ustaların benzer tamir kayıtlarını ve videolarını doğrudan inceleyebilir.
 - **Profil:** Dükkân bilgileri, uzmanlık alanları, toplam video inceleme ve gelen müşteri istatistikleri ile müşteri yorumları yer alır.
@@ -103,6 +103,10 @@ AGY_PATH=agy PORT=4173 node server.js
 | `POST /api/izle` | İlgili videonun bellekteki inceleme sayacını artırır |
 | `POST /api/talep` | Seçilen video/usta için yeni müşteri talebi oluşturur |
 | `POST /api/talep-yanit` | Ustanın talebi kabul (`kabul`) veya red (`red`) etmesini işler |
+| `POST /api/gittim` | Müşteri ziyaretini onaylar |
+| `POST /api/geldi` | Usta tahsilatı onaylar |
+| `POST /api/abone` | Seçilen aylık paketi demo olarak etkinleştirir |
+| `POST /api/deneme-bitir` | Seçili ustanın denemesini sonlandırır |
 | `POST /api/sifirla` | Bellekteki tüm talepleri ve oturum sayaçlarını sıfırlar |
 | `GET /kapak/:id` | YouTube kapak görselini sunucu üzerinden aktarır (video kimliğini gizli tutmak için) |
 
@@ -110,7 +114,7 @@ AGY_PATH=agy PORT=4173 node server.js
 
 ## Gizlilik, Güvenlik ve Demo Notları
 
-- **Ödeme Simülasyonu:** Ustanın işi kabul ederken gördüğü **50 TL** bağlantı ücreti tamamen simülasyondur; gerçek bir ödeme altyapısı yoktur.
+- **Abonelik** İlk 3 takvim ayı ücretsiz Premium. Ardından aylık Başlangıç 299 TL (10 kabul), Profesyonel 599 TL (30 kabul), Premium 999 TL (sınırsız). Süre veya hak bitince yeni talep ve kabul kapanır. Profilde Paketleri gör üzerinden deneme sonu simüle edilir. Gerçek tahsilat, otomatik yenileme ve hesap doğrulaması yoktur. Süreler ve haklar data/abonelikler.json içinde saklanır. Demoyu sıfırla tüm ustaların denemesini yeniden başlatır.
 - **Bellekte Tutulan Talepler:** Müşteri talepleri (ad, telefon, şikâyet) ve oturum içi sayaçlar yalnızca RAM'de tutulur, diske yazılmaz; sunucu yeniden başlatıldığında silinir.
 - **Kalıcı Video Kaydı:** Ustanın eklediği veya sildiği videolar `data/db.json` dosyasına geçici dosya üzerinden atomik olarak yazılır.
 - **Güvenlik Önlemleri:**
@@ -118,3 +122,8 @@ AGY_PATH=agy PORT=4173 node server.js
   - Yapay zekâ çağrıları boş bir geçici dizinde `--sandbox --mode plan --disable-slash-commands` bayraklarıyla çalıştırılır.
   - Video kapak görselleri `/kapak/:id` üzerinden proxy'lenerek YouTube video kimliğinin kabul öncesi açığa çıkması engellenir.
 - **Örnek Veriler:** `data/db.json` içindeki ustalar, müşteri yorumları ve başlangıç inceleme/müşteri sayıları demo amaçlı örnek verilerdir.
+
+## Açık veri kaynakları
+
+- [OBDex](https://github.com/foerbsnavi/OBDex) (CC0). [Kaynak JSON](https://foerbsnavi.github.io/OBDex/generic.min.json) dosyasından 9.533 genel kodun İngilizce başlığı, varsa ilk iki belirtisi ve ilk iki olası nedeni data/obdex.json içinde yerel tutulur. Bazı başlıklar Türkçeleştirildi. Müşteri ve usta aramalarında ilk üç farklı kod eşleştirme bağlamına eklenir. P0480 ile denenebilir.
+- [NHTSA](https://www.nhtsa.gov/nhtsa-datasets-and-apis) ABD pazarı kayıtları için isteğe bağlı sorgu. POST /api/arac-kaydi marka, model, yil metinlerini alır. İki servis bağımsız çalışır. Sonuç özetleri bir saat bellekte kalır. Şikâyetlerin ham metinleri ve şasi numaraları istemciye iletilmez. Kayıtlar teşhis ve sıralama için kullanılmaz.

@@ -7,10 +7,13 @@ const ZAMAN = ['Virajda', 'Kasiste', 'Frende', 'Hızlanınca', 'Soğukken'];
 const DURUM = { bekliyor: 'Ustanın cevabı bekleniyor', kabul: 'Usta işi aldı', red: 'Usta bu işi alamadı' };
 const tamSikayet = () => [M.sikayet, M.cevap].filter(Boolean).join('. ');
 
+const talepAdimi = t => t?.gittim && t.geldi ? 5 :
+  ({ kabul: 4, bekliyor: 3 }[t?.durum] ?? 0);
+
 async function mAna() {
   const talepler = await api('taleplerim');
   M.ekran = 'ana';
-  adim({ kabul: 4, bekliyor: 3 }[talepler[0]?.durum] ?? 0);
+  adim(talepAdimi(talepler[0]));
   const kutu = h('textarea', { placeholder: 'Eklemek istediğin var mı? Araba modeli, ne zamandır sürüyor…', 'aria-label': 'Şikâyetin', maxlength: 900, value: M.metin, oninput: () => { M.metin = kutu.value; } });
   const yerler = h('div.yerler', { role: 'group', 'aria-label': 'Sorun nerede?' });
   const ciz = () => yerler.replaceChildren(araba(M.yer), ...Object.entries(YER).map(([k, ad]) =>
@@ -27,8 +30,8 @@ async function mAna() {
   }, ad)));
   mEkran(
     h('h1', {}, 'Sorun nerede?'),
-    talepler.slice(0, 2).map((t) => h('div.kutu.yigin', {},
-      h('div', {}, h('h3', {}, DURUM[t.durum]), h('p.soluk', {}, t.ozet)),
+    talepler.map((t) => h('div.kutu.yigin', {},
+      h('div', {}, h('h3', {}, t.gittim && t.geldi ? 'Ziyaret doğrulandı' : DURUM[t.durum]), h('p.soluk', {}, t.ozet)),
       t.durum === 'kabul' && h('button.dugme', { onclick: () => mIletisim(t) }, 'Ustayı gör'))),
     h('form', { onsubmit: (e) => {
       e.preventDefault();
@@ -42,8 +45,10 @@ async function mAna() {
     yerler,
     h('div.yigin', {}, h('h3', {}, 'Ne oluyor? ', h('span.soluk', {}, 'En fazla 3')), secim('ariza', ARIZA, 3)),
     h('div.yigin', {}, h('h3', {}, 'Ne zaman?'), secim('zaman', ZAMAN, 3)),
+    h('p.soluk', {}, 'OBD-II kodun varsa açıklamaya ekle. Örneğin P0480.'),
     sesli(kutu),
     h('div.altta', {}, h('button.dugme', {}, 'Ustamı bul'))),
+    aracFormu(),
   );
 }
 
@@ -73,12 +78,14 @@ function mSonuc() {
       h('div', {}, h('strong', {}, s.soru), h('div.cevap', {}, cevap, h('button', { 'aria-label': 'Cevabı gönder' }, ikon('ileri'))))),
     s.uyari && h('p.kutu.uyari', {}, ikon('uyari'), h('span', {}, s.uyari)),
     s.kaynak === 'yedek' && h('p.kutu', {}, 'Yapay zekâya ulaşılamadı, sonuçlar kelime benzerliğine göre.'),
+    obdKartlari(s.obd),
     nedenListesi(s.nedenler),
     h('h2', {}, s.sonuclar.length ? 'Bu derdi bilen ustalar' : 'Benzer bir tamir bulamadık'),
     !s.sonuclar.length && h('p', {}, 'Sesin nereden ve ne zaman geldiğini ekleyip tekrar dene.'),
     s.sonuclar.map((v, i) => h('button.eslesen' + (i ? '' : '.ilk'), { onclick: () => mDetay(v) },
       h('span.resim', {}, bolgeAraba(v.bolge)),
       h('span.ic', {}, h('h3', {}, v.belirti), h('span.fiyat', {}, fiyat(v)),
+        v.dogrulanan > 0 && h('span.soluk', {}, v.dogrulanan + ' doğrulanmış iş'),
         h('span.satir', {}, puan(v.yorumlar), h('span.puan', {}, v.semt))))),
     s.sonuclar.length > 0 && h('p.soluk', {}, 'Benzer belirtili tamirler, teşhis değil. Arızayı usta arabayı görünce söyler.'),
   );
@@ -121,12 +128,22 @@ function mDetay(v) {
 
 function mIletisim(t) {
   M.ekran = 'iletisim';
-  adim(5);
+  M.talepId = t.id;
+  adim(talepAdimi(t));
   mEkran(
     geri('Taleplerim', dene(mAna)),
     kimlik(t.dukkan, t.ad),
     h('div.acildi', {}, h('p.tel', {}, t.telefon), h('p', {}, `${t.adres}, ${t.semt}`)),
     h('a.dugme', { href: 'https://wa.me/?text=' + encodeURIComponent(`Merhaba usta, UstaGöster'den yazıyorum. ${t.ozet}`), target: '_blank', rel: 'noopener' }, 'WhatsApp mesajını hazırla'),
+    h('div.kutu.yigin', {},
+      h('h3', {}, t.gittim && t.geldi ? 'Ziyaret doğrulandı' : 'Dükkâna gittin mi?'),
+      t.gittim ? h('p.soluk', {}, t.geldi ? 'İkiniz de onayladınız.' : 'Onayın alındı. Ustanın onayı bekleniyor.') : [
+        h('p.soluk', {}, t.geldi ? 'Usta ziyaretini onayladı. Sen de onaylayabilirsin.' : 'Dükkâna gittikten sonra onayla.'),
+        h('button.dugme', { onclick: dene(async () => {
+          mIletisim(await api('gittim', { id: t.id }));
+          if (U.sekme === 'talepler') await ustaSec(U.id);
+          else await uYenile();
+        }) }, 'Ustaya gittim')]),
     t.video && [h('h2', {}, 'Benzer tamirin videosu'), ...oynatici(t.video), h('p', {}, t.video.cozum)],
   );
 }

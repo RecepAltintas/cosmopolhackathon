@@ -74,5 +74,45 @@ function sesli(hedef) {
 }
 
 // Jüri için soldaki akış
-const ADIM = ['Müşteri şikâyetini anlatır', 'Benzer tamiri yapan ustalar çıkar', 'Müşteri birini seçip talep gönderir', 'Usta 50 TL öder, işi alır', 'İki taraf iletişime geçer'];
+const ADIM = ['Müşteri şikâyetini anlatır', 'Benzer tamiri yapan ustalar çıkar', 'Müşteri birini seçip talep gönderir', 'Usta işi kabul eder', 'İki taraf ziyareti onaylar'];
 const adim = (n) => $('#adimlar').replaceChildren(...ADIM.map((a, i) => h('li' + (i < n ? '.bitti' : ''), { 'aria-current': i === n && 'step' }, a)));
+
+function obdKartlari(liste) {
+  return liste.map(x => h('div.kutu.yigin', {},
+    h('h3', {}, x.kod + ' · ' + (x.baslik || 'Genel kod listesinde bulunamadı')),
+    x.baslik && h('details', {}, h('summary', {}, 'OBDex kaydı (İngilizce)'),
+      x.belirtiler.length > 0 && h('p', {}, 'Olası belirtiler — ' + x.belirtiler.join(' · ')),
+      x.nedenler.length > 0 && h('p', {}, 'Olası nedenler — ' + x.nedenler.join(' · ')),
+      h('a', { href: 'https://github.com/foerbsnavi/OBDex', target: '_blank', rel: 'noopener' }, 'OBDex · CC0')),
+    h('p.soluk', {}, 'Kod tek başına teşhis değildir.')));
+}
+
+function aracFormu() {
+  const alan = (ad, ozellik = {}) => h('input', { required: true, maxlength: 45, placeholder: ad, 'aria-label': ad, ...ozellik });
+  const marka = alan('Marka'), model = alan('Model'), yil = alan('Model yılı', { inputmode: 'numeric', maxlength: 4 });
+  const sonuc = h('div.yigin', { 'aria-live': 'polite' });
+  const buton = h('button.dugme', {}, 'ABD kayıtlarını sorgula');
+  return h('details.kutu.kaynak', {}, h('summary', {}, 'Geri çağırma ve şikâyet kayıtları'),
+    h('p.soluk', {}, 'Yalnızca marka, model ve yıl NHTSA’ya gönderilir. ABD kayıtları Türkiye’deki aracına uygulanmayabilir.'),
+    h('form', { onsubmit: dene(async e => {
+      e.preventDefault();
+      const b = { marka: marka.value.trim(), model: model.value.trim(), yil: yil.value.trim() };
+      buton.disabled = true;
+      sonuc.replaceChildren('Kayıtlar aranıyor…');
+      try {
+        const { kampanyalar: k, sikayetler: s } = await api('arac-kaydi', b);
+        sonuc.replaceChildren(
+          h('strong', {}, [b.yil, b.marka, b.model].join(' ')),
+          h('h3', {}, k ? k.length + ' geri çağırma kaydı' : 'Geri çağırma servisine ulaşılamadı'),
+          ...(k || []).map(x => h('div', {},
+            x.surme && h('strong', {}, 'Kampanyada sürmeme uyarısı var. '),
+            x.disari && h('strong', {}, 'Kampanyada dışarı park uyarısı var. '),
+            h('details', {}, h('summary', {}, x.no + ' · ' + x.parca), h('p', {}, x.ozet)))),
+          h('h3', {}, s ? s.adet + ' sürücü şikâyeti' : 'Şikâyet servisine ulaşılamadı'),
+          ...(s?.ilk || []).map(([ad, n]) => h('p', {}, ad + ' · ' + n)),
+          h('p.soluk', {}, 'Şikâyetler doğrulanmış arıza sayısı değildir. Kayıt bulunmaması geri çağırma olmadığını göstermez. Şasi numaranla yetkili servisten teyit et.'),
+          h('a', { href: 'https://www.nhtsa.gov/recalls', target: '_blank', rel: 'noopener' }, 'NHTSA · ABD'));
+      } catch (err) { sonuc.replaceChildren(err.message); }
+      finally { buton.disabled = false; }
+    }) }, marka, model, yil, buton), sonuc);
+}

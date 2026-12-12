@@ -183,3 +183,11 @@ legend { margin-bottom: 8px; font: 600 18px/1.2 var(--baslik); }
 .karo .gorunur { position: absolute; top: 7px; left: 7px; z-index: 1; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px 0 8px; border-radius: 18px; background: rgb(0 0 0 / .76); color: #fff; font-size: 13px; font-weight: 600; }
 .karo .gorunur.acik { background: var(--sari); color: var(--murekkep); }
 .karo .gorunur svg { width: 16px; height: 16px; }
+
+.paketOzet { display: grid; gap: 5px; text-align: left; border: 1px solid var(--sari); background: #302b1e; border-radius: 16px; padding: 14px; }
+.paketOzet strong, .paketOzet b { color: var(--sari); }
+.paketOzet span, .paketOzet b { font-size: 14px; }
+.kaynak summary, .kutu summary { cursor: pointer; font-weight: 600; }
+.kaynak form, .kaynak p, .kaynak .yigin, .kutu details p { margin-top: 10px; }
+.kutu a { color: inherit; }
+.kutu details { overflow-wrap: anywhere; }

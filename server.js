@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const ai = require('./ai');
+const { kodBul, aracKaydi } = require('./kaynaklar');
 
 const PORT = Number(process.env.PORT) || 4173;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -59,7 +60,43 @@ async function govde(req) {
   catch { throw new Hata(400, 'Geçersiz istek.'); }
 }
 
-const UCRET = 50;
+const paketler = [
+  { id: 'baslangic', ad: 'Başlangıç', fiyat: 299, limit: 10 },
+  { id: 'profesyonel', ad: 'Profesyonel', fiyat: 599, limit: 30 },
+  { id: 'premium', ad: 'Premium', fiyat: 999, limit: null },
+];
+const dosya = process.env.ABONELIK_DOSYA || path.join(__dirname, 'data', 'abonelikler.json');
+const aboneler = fs.existsSync(dosya) ? JSON.parse(fs.readFileSync(dosya, 'utf8')) : {};
+
+function kaydet(id, kayit) {
+  fs.writeFileSync(dosya + '.tmp', JSON.stringify({ ...aboneler, [id]: kayit }, null, 2));
+  fs.renameSync(dosya + '.tmp', dosya);
+  aboneler[id] = kayit;
+}
+
+// Ay sonunda başlayan dönemleri hedef ayın son gününe sınırla.
+function bitis(ay) {
+  const d = new Date();
+  const gun = d.getDate();
+  d.setMonth(d.getMonth() + ay + 1, 0);
+  d.setDate(Math.min(gun, d.getDate()));
+  return d.getTime();
+}
+
+function deneme(id) {
+  kaydet(id, { paket: 'premium', deneme: true, son: bitis(3), kullanilan: 0 });
+}
+for (const u of oku().ustalar) if (!aboneler[u.id]) deneme(u.id);
+
+function abonelik(id) {
+  const a = aboneler[id];
+  const p = bul(paketler, a.paket, 'Paket');
+  const aktif = a.son > Date.now();
+  const uygun = aktif && (p.limit === null || a.kullanilan < p.limit);
+  return { ...a, aktif, uygun, ad: p.ad, limit: p.limit };
+}
+
+const dogrulanan = (id) => talepler.filter(t => t.ustaId === id && t.dogrulandi).length;
 // Talepler kişisel bilgi içerir: yalnızca bellekte durur, sunucu kapanınca silinir.
 let talepler = [];
 let sayac = new Map();
@@ -74,7 +111,7 @@ const sayili = (v) => {
 };
 const bul = (liste, id, ad) => liste.find((x) => x.id === id) || (() => { throw new Hata(404, ad + ' bulunamadı.'); })();
 
-// Müşteri ödeme öncesinde ustanın kimliğini ele veren hiçbir alanı almaz (ad, dükkân, telefon, video linki).
+// Müşteri kabul öncesinde ustanın kimliğini ele veren hiçbir alanı almaz (ad, dükkân, telefon, video linki).
 const gizliKart = (v, u) => ({
   id: v.id, arac: v.arac, belirti: v.belirti, neden: v.neden, cozum: v.cozum,
   fiyatMin: v.fiyatMin, fiyatMax: v.fiyatMax, bolge: v.bolge, video: Boolean(v.youtubeId),
@@ -86,7 +123,7 @@ const musteriTalebi = (t, db) => {
   const v = db.videolar.find((x) => x.id === t.videoId);
   const temel = { id: t.id, durum: t.durum, ozet: t.ozet, semt: u.semt };
   return t.durum !== 'kabul' ? temel : {
-    ...temel, ad: u.ad, dukkan: u.dukkan, telefon: u.telefon, adres: u.adres,
+    ...temel, gittim: t.gittim, geldi: t.geldi, ad: u.ad, dukkan: u.dukkan, telefon: u.telefon, adres: u.adres,
     video: v && { youtubeId: v.youtubeId, kanal: v.kanal, baslik: v.baslik, cozum: v.cozum },
   };
 };
@@ -95,6 +132,12 @@ const ustaTalebi = (t) => {
   return t.durum === 'kabul' ? t : acik;
 };
 
+function eslestir(t) {
+  if (!t.gittim || !t.geldi || t.dogrulandi) return;
+  t.dogrulandi = true;
+  artir(t.videoId, 'musteri');
+}
+
 const uclar = {
   'GET /api/ustalar': async () => oku().ustalar.map(({ id, ad, semt }) => ({ id, ad, semt })),
 
@@ -102,7 +145,7 @@ const uclar = {
     const db = oku();
     const u = bul(db.ustalar, q.get('id'), 'Usta');
     return {
-      usta: u, ucret: UCRET,
+      usta: u, paketler, abonelik: abonelik(u.id), dogrulanan: dogrulanan(u.id),
       videolar: db.videolar.filter((v) => v.ustaId === u.id).map(sayili),
       talepler: talepler.filter((t) => t.ustaId === u.id).map(ustaTalebi),
     };
@@ -162,26 +205,38 @@ const uclar = {
     return { tamam: true };
   },
 
+  'POST /api/arac-kaydi': async req => {
+    const b = await govde(req);
+    const marka = metin(b.marka, 45), model = metin(b.model, 45), yil = metin(b.yil, 5);
+    if (!marka || !model || !/^\d{4}$/.test(yil) || +yil < 1949 || +yil > new Date().getFullYear() + 1)
+      throw new Hata(400, 'Marka, model ve geçerli bir model yılı gir.');
+    return aracKaydi(marka, model, yil);
+  },
+
   'POST /api/esles': async (req) => {
     const b = await govde(req);
     const usta = b.mod === 'usta';
     const sikayet = metin(b.sikayet, 1000);
     if (sikayet.length < 5) throw new Hata(400, 'Arızayı birkaç kelimeyle anlat.');
     const db = oku();
-    const s = await ai.esles({ sikayet, soru: metin(b.soru), cevap: metin(b.cevap), usta,
+    if (!usta) db.videolar = db.videolar.filter(v => abonelik(v.ustaId).uygun);
+    const obd = kodBul(sikayet + ' ' + metin(b.cevap));
+    const s = await ai.esles({ sikayet, obd, soru: metin(b.soru), cevap: metin(b.cevap), usta,
       // Usta izin vermediyse videosu diğer ustaların aramasına hiç girmez.
       liste: usta ? db.videolar.filter((v) => v.acik) : db.videolar });
     const harita = new Map(db.videolar.map((v) => [v.id, v]));
     const gorulen = new Set();
     const sonuclar = s.sonuclar
       .filter((x) => harita.has(x.id) && !gorulen.has(x.id) && gorulen.add(x.id))
-      .slice(0, 4)
+
       .map((x) => {
         const v = harita.get(x.id);
         const u = bul(db.ustalar, v.ustaId, 'Usta');
-        return { ...(usta ? { ...sayili(v), usta: u.ad, semt: u.semt } : gizliKart(v, u)), eslesme: x.neden, uyum: x.uyum };
+        return { ...(usta ? { ...sayili(v), usta: u.ad, semt: u.semt } : { ...gizliKart(v, u), dogrulanan: dogrulanan(u.id) }), eslesme: x.neden, uyum: x.uyum };
       });
-    return { ...s, sonuclar };
+    if (!usta) sonuclar.sort((a, b) =>
+      Number(b.uyum === 'yüksek') - Number(a.uyum === 'yüksek') || b.dogrulanan - a.dogrulanan);
+    return { ...s, obd, sonuclar: sonuclar.slice(0, 4) };
   },
 
   'POST /api/izle': async (req) => {
@@ -194,6 +249,7 @@ const uclar = {
   'POST /api/talep': async (req) => {
     const b = await govde(req);
     const v = bul(oku().videolar, b.videoId, 'Video');
+    if (!abonelik(v.ustaId).uygun) throw new Hata(409, 'Usta şu anda yeni iş alamıyor. Aramayı yenile.');
     const t = {
       id: 't' + crypto.randomUUID().slice(0, 8), videoId: v.id, ustaId: v.ustaId, durum: 'bekliyor',
       sikayet: metin(b.sikayet, 1000), ozet: metin(b.ozet) || metin(b.sikayet), benzer: v.neden, bolge: v.bolge,
@@ -207,18 +263,55 @@ const uclar = {
     return { id: t.id, ustaId: t.ustaId };
   },
 
-  // Ödeme simülasyon: gerçek para hareketi yok.
   'POST /api/talep-yanit': async (req) => {
     const b = await govde(req);
     const t = bul(talepler, b.id, 'Talep');
     if (t.ustaId !== b.ustaId) throw new Hata(403, 'Bu talep sana ait değil.');
     if (t.durum !== 'bekliyor') throw new Hata(409, 'Bu talep zaten yanıtlandı.');
+    if (b.kabul === true) {
+      if (!abonelik(t.ustaId).uygun) throw new Hata(409, 'Yeni iş almak için paket seç.');
+      const a = aboneler[t.ustaId];
+      kaydet(t.ustaId, { ...a, kullanilan: a.kullanilan + 1 });
+    }
     t.durum = b.kabul === true ? 'kabul' : 'red';
-    if (t.durum === 'kabul') artir(t.videoId, 'musteri');
     return ustaTalebi(t);
   },
 
-  'POST /api/sifirla': async (req) => { await govde(req); talepler = []; sayac = new Map(); return { tamam: true }; },
+  'POST /api/gittim': async (req) => {
+    const t = bul(talepler, (await govde(req)).id, 'Talep');
+    if (t.durum !== 'kabul') throw new Hata(409, 'Önce usta işi kabul etmeli.');
+    t.gittim = true;
+    eslestir(t);
+    return musteriTalebi(t, oku());
+  },
+
+  'POST /api/geldi': async (req) => {
+    const b = await govde(req);
+    const t = bul(talepler, b.id, 'Talep');
+    if (t.ustaId !== b.ustaId) throw new Hata(403, 'Bu talep sana ait değil.');
+    if (t.durum !== 'kabul' || t.geldi) throw new Hata(409, 'Bu talep onaylanamaz.');
+    t.geldi = true;
+    eslestir(t);
+    return ustaTalebi(t);
+  },
+
+  'POST /api/abone': async req => {
+    const b = await govde(req);
+    const { id } = bul(oku().ustalar, b.ustaId, 'Usta');
+    const p = bul(paketler, b.paket, 'Paket');
+    if (abonelik(id).uygun) throw new Hata(409, 'Aktif paketin var.');
+    kaydet(id, { paket: p.id, deneme: false, son: bitis(1), kullanilan: 0 });
+    return abonelik(id);
+  },
+
+  'POST /api/deneme-bitir': async req => {
+    const { id } = bul(oku().ustalar, (await govde(req)).ustaId, 'Usta');
+    if (!aboneler[id].deneme) throw new Hata(409, 'Deneme süresi zaten bitti.');
+    kaydet(id, { ...aboneler[id], son: Date.now() });
+    return abonelik(id);
+  },
+
+  'POST /api/sifirla': async (req) => { await govde(req); oku().ustalar.forEach(u => deneme(u.id)); talepler = []; sayac = new Map(); return { tamam: true }; },
 };
 
 // Kapak resmi sunucudan geçer, yoksa adresindeki video kimliği ustayı ele verir.
@@ -234,7 +327,7 @@ async function kapak(id, res) {
 
 const TIP = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   const { pathname: yol, searchParams } = new URL(req.url, 'http://x');
   // YouTube oynatıcısı, sayfanın adresini görmezse videoyu açmıyor.
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -262,4 +355,6 @@ http.createServer(async (req, res) => {
   }
   res.writeHead(200, { 'Content-Type': (TIP[path.extname(dosya)] || 'application/octet-stream') + '; charset=utf-8', 'Cache-Control': 'no-store' });
   fs.createReadStream(dosya).pipe(res);
-}).listen(PORT, HOST, () => console.log(`Hazır: http://localhost:${PORT}`));
+});
+module.exports = server;
+if (require.main === module) server.listen(PORT, HOST, () => console.log(`Hazır: http://localhost:${PORT}`));
