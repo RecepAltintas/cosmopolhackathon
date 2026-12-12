@@ -1,0 +1,120 @@
+const bosM = () => ({ metin: '', yer: null, sikayet: '', soru: '', cevap: '', sonuc: null, kisi: { ad: '', telefon: '' } });
+const M = bosM();
+const mEkran = (...el) => bas('#musteri', el);
+const YER = { 'on-sol': 'Ön sol', 'on-sag': 'Ön sağ', direksiyon: 'Direksiyon', motor: 'Motor', 'arka-sol': 'Arka sol', 'arka-sag': 'Arka sağ' };
+const DURUM = { bekliyor: 'Ustanın cevabı bekleniyor', kabul: 'Usta işi aldı', red: 'Usta bu işi alamadı' };
+const tamSikayet = () => [M.sikayet, M.cevap].filter(Boolean).join('. ');
+
+async function mAna() {
+  const talepler = await api('taleplerim');
+  M.ekran = 'ana';
+  adim({ kabul: 4, bekliyor: 3 }[talepler[0]?.durum] ?? 0);
+  const kutu = h('textarea', { placeholder: 'Nasıl bir ses, ne zaman çıkıyor?', 'aria-label': 'Şikâyetin', required: true, maxlength: 900, value: M.metin, oninput: () => { M.metin = kutu.value; } });
+  const yerler = h('div.yerler', { role: 'group', 'aria-label': 'Sorun nerede?' });
+  const ciz = () => yerler.replaceChildren(araba(M.yer ? [M.yer] : []), ...Object.entries(YER).map(([k, ad]) =>
+    h('button.yer.' + k, { type: 'button', 'aria-pressed': String(M.yer === k), onclick: () => { M.yer = M.yer === k ? null : k; ciz(); yerler.querySelector('.' + k).focus(); } }, ad)));
+  ciz();
+  mEkran(
+    h('h1', {}, 'Ses nereden geliyor?'),
+    talepler.slice(0, 2).map((t) => h('div.kutu.yigin', {},
+      h('div', {}, h('h3', {}, DURUM[t.durum]), h('p.soluk', {}, t.ozet)),
+      t.durum === 'kabul' && h('button.dugme', { onclick: () => mIletisim(t) }, 'Ustayı gör'))),
+    h('form', { onsubmit: (e) => {
+      e.preventDefault();
+      M.metin = kutu.value.trim();
+      M.sikayet = (M.yer ? YER[M.yer] + ': ' : '') + M.metin;
+      M.soru = M.cevap = '';
+      mAra();
+    } },
+    yerler, sesli(kutu),
+    h('div.cipler', {}, ['Tık tık ses', 'Cızırtı', 'Titreme', 'Virajda', 'Kasiste'].map((c) =>
+      h('button.cip', { type: 'button', onclick: () => {
+        const eski = kutu.value.trim();
+        kutu.value = M.metin = eski ? `${eski}, ${c.toLocaleLowerCase('tr')}` : c;
+      } }, c))),
+    h('button.dugme', {}, 'Ustamı bul')),
+  );
+}
+
+async function mAra() {
+  M.ekran = 'ara';
+  adim(1);
+  mEkran(
+    h('p.soz', {}, M.cevap || M.sikayet),
+    h('div.tarama', {}, araba(M.yer ? [M.yer] : ['motor', 'on-sag', 'arka-sol'])),
+    h('h2', { role: 'status' }, 'Aynı sesi susturmuş usta aranıyor'),
+  );
+  try {
+    M.sonuc = await api('esles', { sikayet: M.sikayet, soru: M.soru, cevap: M.cevap });
+    mSonuc();
+  } catch (e) { bildir(e.message); dene(mAna)(); }
+}
+
+function mSonuc() {
+  M.ekran = 'sonuc';
+  adim(2);
+  const s = M.sonuc;
+  const cevap = h('input', { required: true, maxlength: 400, 'aria-label': 'Cevabın', placeholder: 'Cevabın' });
+  mEkran(
+    geri('Şikâyeti değiştir', dene(mAna)),
+    h('p.soz', {}, tamSikayet()),
+    s.soru && h('form.kutu.sorucu', { onsubmit: (e) => { e.preventDefault(); M.soru = s.soru; M.cevap = cevap.value.trim(); mAra(); } },
+      h('div', {}, h('strong', {}, s.soru), h('div.cevap', {}, cevap, h('button', { 'aria-label': 'Cevabı gönder' }, ikon('ileri'))))),
+    s.uyari && h('p.kutu.uyari', {}, ikon('uyari'), h('span', {}, s.uyari)),
+    s.kaynak === 'yedek' && h('p.kutu', {}, 'Yapay zekâya ulaşılamadı, sonuçlar kelime benzerliğine göre.'),
+    h('h2', {}, s.sonuclar.length ? 'Bu derdi bilen ustalar' : 'Benzer bir tamir bulamadık'),
+    !s.sonuclar.length && h('p', {}, 'Sesin nereden ve ne zaman geldiğini ekleyip tekrar dene.'),
+    s.sonuclar.map((v, i) => h('button.eslesen' + (i ? '' : '.ilk'), { onclick: () => mDetay(v) },
+      h('span.resim', {}, bolgeAraba(v.bolge)),
+      h('span.ic', {}, h('h3', {}, v.belirti), h('span.fiyat', {}, fiyat(v)),
+        h('span.satir', {}, puan(v.yorumlar), h('span.puan', {}, v.semt))))),
+    s.sonuclar.length > 0 && h('p.soluk', {}, 'Benzer belirtili tamirler, teşhis değil. Arızayı usta arabayı görünce söyler.'),
+  );
+}
+
+function mDetay(v) {
+  M.ekran = 'detay';
+  adim(2);
+  api('izle', { id: v.id }).then(uYenile).catch(() => {});
+  const ad = h('input', { required: true, maxlength: 60, autocomplete: 'off', value: M.kisi.ad });
+  const tel = h('input', { required: true, type: 'tel', maxlength: 20, autocomplete: 'off', value: M.kisi.telefon });
+  mEkran(
+    geri('Diğer ustalar', mSonuc),
+    kimlik(`Bir usta, ${v.semt}`, `${v.yil} yıllık. ${v.uzmanlik}`),
+    h('div.kutu', {}, h('h3', {}, 'Videosunda anlattığı arıza'),
+      h('div.hikaye', {},
+        h('dl', {}, [['Araç', v.arac], ['Sorun', v.neden], ['Çözüm', v.cozum]].filter((x) => x[1]).flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])),
+        bolgeAraba(v.bolge)),
+      v.video && h('p.kilit', {}, ikon('kilit'), 'Videosu, usta kabul edince açılır')),
+    h('div.satir', {}, h('div', {}, h('p.soluk', {}, 'Benzer işin fiyatı'), h('p.fiyat', {}, fiyat(v))), puan(v.yorumlar)),
+    h('form', { onsubmit: dene(async (e) => {
+      e.preventDefault();
+      M.kisi = { ad: ad.value.trim(), telefon: tel.value.trim() };
+      const b = e.submitter;
+      b.disabled = true;
+      try {
+        const t = await api('talep', { videoId: v.id, sikayet: tamSikayet(), ozet: M.sonuc.ozet, ...M.kisi });
+        M.metin = ''; M.yer = null;
+        await ustaSec(t.ustaId, 'talepler');
+        await mAna();
+        bildir('Talebin ustaya gitti.');
+      } finally { b.disabled = false; }
+    }) },
+    h('h2', {}, 'Bu ustaya sor'), alan('Adın', ad), alan('Telefonun', tel),
+    h('button.dugme', {}, 'Talep gönder'),
+    h('p.soluk', {}, 'Usta kabul edince birbirinizin adını ve telefonunu görürsünüz.')),
+    yorumlar(v.yorumlar),
+  );
+}
+
+function mIletisim(t) {
+  M.ekran = 'iletisim';
+  adim(5);
+  mEkran(
+    geri('Taleplerim', dene(mAna)),
+    kimlik(t.dukkan, t.ad),
+    h('div.acildi', {}, h('p.tel', {}, t.telefon), h('p', {}, `${t.adres}, ${t.semt}`)),
+    h('a.dugme', { href: 'https://wa.me/?text=' + encodeURIComponent(`Merhaba usta, UstaGöster'den yazıyorum. ${t.ozet}`), target: '_blank', rel: 'noopener' }, 'WhatsApp mesajını hazırla'),
+    t.video && [h('h2', {}, 'Benzer tamirin videosu'), ...oynatici(t.video), h('p', {}, t.video.cozum)],
+  );
+}

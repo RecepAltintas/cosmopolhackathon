@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UstaGöster</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <p class="marka">UstaGöster</p>
+  <p class="vaat">Arabandaki sesi anlat, onu daha önce susturmuş ustayı bul.</p>
+  <ol id="adimlar"></ol>
+  <div class="ayar">
+    <label>Sağdaki telefon <select id="ustaSec"></select></label>
+    <button id="sifirla">Demoyu sıfırla</button>
+  </div>
+</aside>
+<main>
+  <section class="telefon musteri" aria-label="Müşteri telefonu">
+    <div class="cubuk"><span>Müşteri</span></div>
+    <div class="ekran" id="musteri"></div>
+  </section>
+  <section class="telefon usta" aria-label="Usta telefonu">
+    <div class="cubuk"><span>Usta</span></div>
+    <div class="ekran" id="usta"></div>
+    <nav id="ustaMenu"></nav>
+  </section>
+</main>
+<div id="bildirim" role="status" aria-live="polite"></div>
+<script src="temel.js"></script>
+<script src="parcalar.js"></script>
+<script src="musteri.js"></script>
+<script src="usta.js"></script>
+</body>
+</html>

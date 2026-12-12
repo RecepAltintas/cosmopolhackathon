@@ -1,0 +1,206 @@
+{
+  "ustalar": [
+    {
+      "id": "u1",
+      "ad": "Örnek Usta 1",
+      "dukkan": "Örnek Oto 1",
+      "semt": "Topkapı",
+      "adres": "Örnek Sanayi Sitesi, A Blok No 1",
+      "telefon": "0500 000 00 01",
+      "uzmanlik": "Yürüyen aksam, soğutma",
+      "yil": 18,
+      "yorumlar": [
+        {
+          "ad": "Örnek müşteri",
+          "puan": 5,
+          "metin": "Sesi ilk turda buldu."
+        }
+      ]
+    },
+    {
+      "id": "u2",
+      "ad": "Örnek Usta 2",
+      "dukkan": "Örnek Oto 2",
+      "semt": "İkitelli",
+      "adres": "Örnek Sanayi Sitesi, B Blok No 2",
+      "telefon": "0500 000 00 02",
+      "uzmanlik": "Süspansiyon, alt takım",
+      "yil": 11,
+      "yorumlar": [
+        {
+          "ad": "Örnek müşteri",
+          "puan": 4,
+          "metin": "Aynı gün teslim etti."
+        }
+      ]
+    },
+    {
+      "id": "u3",
+      "ad": "Örnek Usta 3",
+      "dukkan": "Örnek Oto 3",
+      "semt": "Bostancı",
+      "adres": "Örnek Sanayi Sitesi, C Blok No 3",
+      "telefon": "0500 000 00 03",
+      "uzmanlik": "Fren, marş, periyodik bakım",
+      "yil": 7,
+      "yorumlar": []
+    },
+    {
+      "id": "u4",
+      "ad": "Örnek Usta 4",
+      "dukkan": "Örnek Oto 4",
+      "semt": "Maslak",
+      "adres": "Örnek Sanayi Sitesi, D Blok No 4",
+      "telefon": "0500 000 00 04",
+      "uzmanlik": "Rot, balans, direksiyon",
+      "yil": 22,
+      "yorumlar": []
+    }
+  ],
+  "videolar": [
+    {
+      "id": "v2342ddc4",
+      "ustaId": "u3",
+      "youtubeId": "aq9v0LGcMpc",
+      "kanal": "SOKAK GARAJ",
+      "baslik": "Marş Basmıyorsa İzle! Dışarıda Uygulamalı Marş Motoru Testi 🔧",
+      "arac": "Renault Clio 3",
+      "belirti": "Marş basmıyor, kontağı çevirince motor dönmüyor",
+      "neden": "Marş motorundan şüphelenilmiş",
+      "cozum": "Marş motoru aküyle dışarıda denendi. Bendix attı, kolektör döndü, marş motoru sağlam çıktı.",
+      "bolge": "motor",
+      "fiyatMin": null,
+      "fiyatMax": null,
+      "izlenme": 0,
+      "musteri": 0
+    },
+    {
+      "id": "vc1334466",
+      "ustaId": "u3",
+      "youtubeId": "QfLfxP680PI",
+      "kanal": "Reset Garaj",
+      "baslik": "Triger seti degişimi hakkında bilgilendirme",
+      "arac": "Volkswagen Polo 2016",
+      "belirti": "Araç az yol yapmış ama triger kayışı 7 yılı geçmiş, değişmeli mi diye soruluyor",
+      "neden": "Triger kayışı çatlamış, kenarından ipleri çıkmış",
+      "cozum": "Araç 25 bin kilometrede olmasına rağmen triger seti değişti.",
+      "bolge": "motor",
+      "fiyatMin": null,
+      "fiyatMax": null,
+      "izlenme": 0,
+      "musteri": 0
+    },
+    {
+      "id": "v5f87d912",
+      "ustaId": "u1",
+      "youtubeId": "mr8cSg_Pw1Q",
+      "kanal": "Şenol Korkmaz",
+      "baslik": "Tekerleklerden Gelen Uğultu Sesi ⚠️ Teker Porya Bilyası",
+      "arac": "",
+      "belirti": "Giderken tekerlekten uğultu sesi geliyor",
+      "neden": "Teker bilyası dağılmış",
+      "cozum": "Tekerlekler tek tek oynatılıp boşluk yapan bulundu. O tekerin bilyası sökülüp değişmeli.",
+      "bolge": "diger",
+      "fiyatMin": null,
+      "fiyatMax": null,
+      "izlenme": 0,
+      "musteri": 0
+    },
+    {
+      "id": "v1e53b938",
+      "ustaId": "u4",
+      "youtubeId": "nDVB1iwto28",
+      "kanal": "Keseotomotiv",
+      "baslik": "ROT BAŞI ARIZASI BELİRTİLERİ",
+      "arac": "",
+      "belirti": "Direksiyonda boşluk var, 80 ile 120 arasında titriyor, araç bir yana çekiyor, çukurda önden tıkırtı geliyor",
+      "neden": "Rot başı aşınmış",
+      "cozum": "Rot başı değişir, ardından rot ayarı yapılır.",
+      "bolge": "direksiyon",
+      "fiyatMin": 1500,
+      "fiyatMax": 3000,
+      "izlenme": 87,
+      "musteri": 1
+    },
+    {
+      "id": "v01cab02d",
+      "ustaId": "u2",
+      "youtubeId": "ESmIKbicb8o",
+      "kanal": "Vites Boşta",
+      "baslik": "Arabalar Kasislerde Neden Çat Diye Ses Çıkarır? (Amortisör Takozu Sırrı!) 🚗💥",
+      "arac": "",
+      "belirti": "Kasisten geçerken ön alttan çat veya tak diye vuruntu sesi geliyor",
+      "neden": "Amortisör takozu ezilmiş, boşluk yapmış",
+      "cozum": "Amortisör sağlamsa takoz değişimi yeterli olur.",
+      "bolge": "on",
+      "fiyatMin": null,
+      "fiyatMax": null,
+      "izlenme": 0,
+      "musteri": 0
+    },
+    {
+      "id": "v92043a51",
+      "ustaId": "u1",
+      "youtubeId": "iHpABHWaGQM",
+      "kanal": "Sanayici Dayı",
+      "baslik": "Bu Ses Ne Yeğenim? 🔧 Aks Kafası Tık Tık | Sanayici Dayı #shorts",
+      "arac": "",
+      "belirti": "Direksiyonu tam kırıp gaz verince ön tekerden tık tık ses geliyor",
+      "neden": "Dış aks kafası",
+      "cozum": "Erken yakalanırsa yırtık körük ve gres değişir. Geç kalınırsa aks kafası komple değişir.",
+      "bolge": "on",
+      "fiyatMin": 3000,
+      "fiyatMax": 5000,
+      "izlenme": 214,
+      "musteri": 6
+    },
+    {
+      "id": "vc3686188",
+      "ustaId": "u3",
+      "youtubeId": "JIpbmeXUwx4",
+      "kanal": "Hacı TurboTurabii🔥",
+      "baslik": "fiat punto ön balata degisimi 3",
+      "arac": "Fiat Punto",
+      "belirti": "Frene basınca önden cızırtı sesi geliyor ve fren zayıfladı.",
+      "neden": "Ön balatalar bitmişti.",
+      "cozum": "Eski balatalar yuvasından çıkarıldı ve piston geri itildi. Yeni ön balatalar takıldı.",
+      "fiyatMin": 2000,
+      "fiyatMax": 3500,
+      "izlenme": 98,
+      "musteri": 2,
+      "bolge": "on"
+    },
+    {
+      "id": "o2",
+      "ustaId": "u2",
+      "youtubeId": null,
+      "kanal": "",
+      "baslik": "Kasiste arkadan vurma sesi",
+      "arac": "Fiat Egea",
+      "belirti": "Kasis ve çukurda arka taraftan tok vurma sesi geliyor",
+      "neden": "Arka amortisör takozu dağılmış",
+      "cozum": "Amortisör takozları çift olarak değişti.",
+      "fiyatMin": 2500,
+      "fiyatMax": 4500,
+      "izlenme": 156,
+      "musteri": 4,
+      "bolge": "arka"
+    },
+    {
+      "id": "o4",
+      "ustaId": "u1",
+      "youtubeId": null,
+      "kanal": "",
+      "baslik": "Trafikte hararet yapan Corsa",
+      "arac": "Opel Corsa",
+      "belirti": "Dur kalk trafikte hararet yükseliyor, açık yolda düşüyor",
+      "neden": "Radyatör fanı çalışmıyor",
+      "cozum": "Fan motoru ve rölesi değişti.",
+      "fiyatMin": 3500,
+      "fiyatMax": 6000,
+      "izlenme": 131,
+      "musteri": 3,
+      "bolge": "motor"
+    }
+  ]
+}
