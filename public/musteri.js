@@ -168,7 +168,7 @@ function mIletisim(t) {
     geri('Taleplerim', dene(mAna)),
     kimlik(t.dukkan, t.ad),
     h('div.acildi', {}, h('p.tel', {}, t.telefon), h('p', {}, `${t.adres}, ${t.semt}`)),
-    h('a.dugme', { href: 'https://wa.me/?text=' + encodeURIComponent(`Merhaba usta, UstaGöster'den yazıyorum. ${t.ozet}`), target: '_blank', rel: 'noopener' }, 'WhatsApp mesajını hazırla'),
+    h('a.dugme', { href: 'https://wa.me/?text=' + encodeURIComponent(`Merhaba usta, UstaBul'dan yazıyorum. ${t.ozet}`), target: '_blank', rel: 'noopener' }, 'WhatsApp mesajını hazırla'),
     h('div.kutu.yigin', {},
       h('h3', {}, t.gittim && t.geldi ? 'Ziyaret doğrulandı' : 'Dükkâna gittin mi?'),
       t.gittim ? h('p.soluk', {}, t.geldi ? 'İkiniz de onayladınız.' : 'Onayın alındı. Ustanın onayı bekleniyor.') : [

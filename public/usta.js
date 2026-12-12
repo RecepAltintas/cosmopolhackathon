@@ -169,7 +169,7 @@ function uKart(k) {
     alan('Müşteri ne fark eder?', g.belirti), alan('Araç', g.arac), alan('Sorun neymiş?', g.neden), alan('Ne yaptın?', g.cozum),
     h('div.ikili', {}, alan('En az (TL)', g.fiyatMin), alan('En çok (TL)', g.fiyatMax)),
     h('fieldset', {}, h('legend', {}, 'Bu videoyu kim görsün?'),
-      secenek('musteri', 'Sadece kabul ettiğim müşteri', 'UstaGöster’de başka kimse göremez.', true),
+      secenek('musteri', 'Sadece kabul ettiğim müşteri', 'UstaBul’da başka kimse göremez.', true),
       secenek('ustalar', 'Diğer ustalar da', 'Çözüm arayan ustalar da izleyebilir.', false)),
     h('button.dugme', {}, 'Yayınla')),
   );
