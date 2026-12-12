@@ -126,6 +126,37 @@ function mDetay(v) {
   );
 }
 
+const OVGU = ['Arızayı iyi anlattı', 'Fiyat söylediği gibiydi', 'Zamanında teslim etti', 'Sorun çözüldü'];
+function puanFormu(t) {
+  if (t.yorum) return h('div.kutu', {}, h('h3', {}, 'Puanın: ' + t.yorum.puan + ' / 5'), t.yorum.metin && h('p', {}, t.yorum.metin));
+  let puan = 0;
+  const ovgu = new Set();
+  const yazi = h('textarea', { maxlength: 180, 'aria-label': 'Yorumun', placeholder: 'Eklemek istediğin var mı?' });
+  const yildizlar = [1, 2, 3, 4, 5].map((n) => h('button.yildiz', { type: 'button', 'aria-label': n + ' yıldız', 'aria-pressed': 'false', onclick: () => {
+    puan = n;
+    yildizlar.forEach((y, i) => { y.setAttribute('aria-pressed', String(i + 1 === n)); y.classList.toggle('dolu', i < n); });
+  } }, '★'));
+  return h('form.kutu', { onsubmit: dene(async (e) => {
+    e.preventDefault();
+    if (!puan) return bildir('Önce yıldız seç.');
+    const b = e.submitter;
+    b.disabled = true;
+    try {
+      const yeni = await api('puan', { id: t.id, puan, metin: [[...ovgu].join(', '), yazi.value.trim()].filter(Boolean).join('. ') });
+      mIletisim(yeni);
+      if (U.sekme === 'talepler') await ustaSec(U.id); else await uYenile();
+      bildir('Puanın kaydedildi.');
+    } finally { b.disabled = false; }
+  }) },
+  h('h3', {}, 'Ustanı puanla'),
+  h('div.yildizlar', { role: 'group', 'aria-label': 'Puan' }, yildizlar),
+  h('div.cipler', {}, OVGU.map((o) => h('button.cip', { type: 'button', 'aria-pressed': 'false', onclick: (e) => {
+    const secili = ovgu.delete(o) ? false : Boolean(ovgu.add(o));
+    e.currentTarget.setAttribute('aria-pressed', String(secili));
+  } }, o))),
+  yazi, h('button.dugme', {}, 'Puanı gönder'));
+}
+
 function mIletisim(t) {
   M.ekran = 'iletisim';
   M.talepId = t.id;
@@ -144,6 +175,7 @@ function mIletisim(t) {
           if (U.sekme === 'talepler') await ustaSec(U.id);
           else await uYenile();
         }) }, 'Ustaya gittim')]),
+    t.gittim && t.geldi && puanFormu(t),
     t.video && [h('h2', {}, 'Benzer tamirin videosu'), ...oynatici(t.video), h('p', {}, t.video.cozum)],
   );
 }

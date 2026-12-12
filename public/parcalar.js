@@ -34,7 +34,7 @@ const bolgeAraba = (b) => araba(BOLGE[b]);
 const puan = (y) => y.length
   ? h('span.puan', {}, `★ ${(y.reduce((t, x) => t + x.puan, 0) / y.length).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} (${y.length} yorum)`)
   : h('span.soluk', {}, 'Henüz yorum yok');
-const yorumlar = (liste) => liste.map((y) => h('div.yorum', {}, h('strong', {}, `${y.ad}, ${y.puan} / 5`), h('p', {}, y.metin)));
+const yorumlar = (liste) => liste.map((y) => h('div.yorum', {}, h('strong', {}, `${y.ad}, ${y.puan} / 5`), y.dogrulandi && h('span.onayli', {}, 'Doğrulanmış iş'), y.metin && h('p', {}, y.metin)));
 const alan = (ad, el) => h('label.alan', {}, ad, el);
 const geri = (m, f) => h('button.geri', { type: 'button', onclick: f }, ikon('geri'), m);
 const kimlik = (baslik, alt) => h('div.kimlik', {}, h('div.avatar', {}, ikon('anahtar')), h('div', {}, h('h2', {}, baslik), h('p.soluk', {}, alt)));

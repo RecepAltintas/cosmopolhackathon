@@ -103,8 +103,8 @@
       "neden": "Teker bilyası dağılmış",
       "cozum": "Tekerlekler tek tek oynatılıp boşluk yapan bulundu. O tekerin bilyası sökülüp değişmeli.",
       "bolge": "diger",
-      "fiyatMin": null,
-      "fiyatMax": null,
+      "fiyatMin": 2500,
+      "fiyatMax": 4500,
       "izlenme": 0,
       "musteri": 0,
       "acik": true

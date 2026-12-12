@@ -191,3 +191,10 @@ legend { margin-bottom: 8px; font: 600 18px/1.2 var(--baslik); }
 .kaynak form, .kaynak p, .kaynak .yigin, .kutu details p { margin-top: 10px; }
 .kutu a { color: inherit; }
 .kutu details { overflow-wrap: anywhere; }
+
+/* Puanlama */
+.yildizlar { display: flex; gap: 4px; }
+.yildiz { width: 48px; height: 48px; font-size: 36px; line-height: 1; color: #b9bab5; }
+.yildiz.dolu { color: #e8a500; }
+form.kutu textarea { background: var(--zemin); }
+.onayli { margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: #d4f0e0; color: #0e4a2c; font-size: 13px; font-weight: 600; }

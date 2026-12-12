@@ -93,7 +93,7 @@ async function uIslem(t) {
 }
 
 function uZiyaret(t) {
-  if (t.dogrulandi) return h('p.acildi', {}, 'Ziyaret doğrulandı');
+  if (t.dogrulandi) return h('p.acildi', {}, 'Ziyaret doğrulandı. ', t.yorum ? h('strong', {}, `Müşterin ${t.yorum.puan} / 5 verdi.`) : 'Müşterinin puanı bekleniyor.');
   if (t.geldi) return h('p.soluk', {}, 'Müşteri onayı bekleniyor.');
   return h('div.yigin', {},
     t.gittim && h('p', {}, 'Müşteri ziyaretini onayladı.'),

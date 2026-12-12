@@ -115,4 +115,13 @@ function yedekEsles(metin, liste) {
   return { ozet: '', soru: '', uyari: '', nedenler: [], sonuclar, kaynak: 'yedek' };
 }
 
-module.exports = { BOLGELER, kartCikar, esles, yedekEsles };
+// Tehlikeli durumlarda uyarı yapay zekâya bağlı kalmasın.
+const TEHLIKE = [
+  [/fren\S*\s+(?:\S+\s+)?(tutmu|tutma|boşal|boşa|patla|çalışmı|zayıfla)/, 'Fren sorunu olabilir. Aracı kullanmayın, çekiciyle götürün.'],
+  [/direksiyon\S*\s+(?:\S+\s+)?(kilitl|dönmü|boşa)/, 'Direksiyon sorunu olabilir. Aracı kullanmayın.'],
+  [/hararet|duman/, 'Güvenli bir yerde durup motoru kapatın. Motor soğumadan kapağı açmayın.'],
+  [/(yakıt|benzin|mazot|lpg)\S*\s+(?:\S+\s+)?kok/, 'Yakıt kokusu varsa aracı çalıştırmayın ve ateşten uzak tutun.'],
+];
+const tehlikeUyarisi = (m) => (TEHLIKE.find(([r]) => r.test(m.toLocaleLowerCase('tr'))) || [])[1] || '';
+
+module.exports = { tehlikeUyarisi, BOLGELER, kartCikar, esles, yedekEsles };

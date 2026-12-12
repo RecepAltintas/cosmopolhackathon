@@ -111,11 +111,15 @@ const sayili = (v) => {
 };
 const bul = (liste, id, ad) => liste.find((x) => x.id === id) || (() => { throw new Hata(404, ad + ' bulunamadı.'); })();
 
+// Yeni puanlar talebin içinde, yalnızca bellekte durur. Müşterinin sadece ilk adı görünür.
+const yorumlari = (u) => [...talepler.filter((t) => t.ustaId === u.id && t.yorum)
+  .map((t) => ({ ...t.yorum, ad: t.ad.split(/\s+/)[0], dogrulandi: true })), ...u.yorumlar];
+
 // Müşteri kabul öncesinde ustanın kimliğini ele veren hiçbir alanı almaz (ad, dükkân, telefon, video linki).
 const gizliKart = (v, u) => ({
   id: v.id, arac: v.arac, belirti: v.belirti, neden: v.neden, cozum: v.cozum,
   fiyatMin: v.fiyatMin, fiyatMax: v.fiyatMax, bolge: v.bolge, video: Boolean(v.youtubeId),
-  semt: u.semt, uzmanlik: u.uzmanlik, yil: u.yil, yorumlar: u.yorumlar,
+  semt: u.semt, uzmanlik: u.uzmanlik, yil: u.yil, yorumlar: yorumlari(u),
 });
 
 const musteriTalebi = (t, db) => {
@@ -123,7 +127,7 @@ const musteriTalebi = (t, db) => {
   const v = db.videolar.find((x) => x.id === t.videoId);
   const temel = { id: t.id, durum: t.durum, ozet: t.ozet, semt: u.semt };
   return t.durum !== 'kabul' ? temel : {
-    ...temel, gittim: t.gittim, geldi: t.geldi, ad: u.ad, dukkan: u.dukkan, telefon: u.telefon, adres: u.adres,
+    ...temel, gittim: t.gittim, geldi: t.geldi, yorum: t.yorum, ad: u.ad, dukkan: u.dukkan, telefon: u.telefon, adres: u.adres,
     video: v && { youtubeId: v.youtubeId, kanal: v.kanal, baslik: v.baslik, cozum: v.cozum },
   };
 };
@@ -145,7 +149,7 @@ const uclar = {
     const db = oku();
     const u = bul(db.ustalar, q.get('id'), 'Usta');
     return {
-      usta: u, paketler, abonelik: abonelik(u.id), dogrulanan: dogrulanan(u.id),
+      usta: { ...u, yorumlar: yorumlari(u) }, paketler, abonelik: abonelik(u.id), dogrulanan: dogrulanan(u.id),
       videolar: db.videolar.filter((v) => v.ustaId === u.id).map(sayili),
       talepler: talepler.filter((t) => t.ustaId === u.id).map(ustaTalebi),
     };
@@ -236,7 +240,8 @@ const uclar = {
       });
     if (!usta) sonuclar.sort((a, b) =>
       Number(b.uyum === 'yüksek') - Number(a.uyum === 'yüksek') || b.dogrulanan - a.dogrulanan);
-    return { ...s, obd, sonuclar: sonuclar.slice(0, 4) };
+    const uyari = s.uyari || ai.tehlikeUyarisi(sikayet + ' ' + metin(b.cevap));
+    return { ...s, uyari, obd, sonuclar: sonuclar.slice(0, 4) };
   },
 
   'POST /api/izle': async (req) => {
@@ -293,6 +298,16 @@ const uclar = {
     t.geldi = true;
     eslestir(t);
     return ustaTalebi(t);
+  },
+
+  'POST /api/puan': async (req) => {
+    const b = await govde(req);
+    const t = bul(talepler, b.id, 'Talep');
+    if (!t.dogrulandi) throw new Hata(409, 'Puan vermek için ziyareti iki taraf da onaylamalı.');
+    if (t.yorum) throw new Hata(409, 'Bu iş için zaten puan verdin.');
+    if (!Number.isInteger(b.puan) || b.puan < 1 || b.puan > 5) throw new Hata(400, '1 ile 5 arasında puan seç.');
+    t.yorum = { puan: b.puan, metin: metin(b.metin, 300) };
+    return musteriTalebi(t, oku());
   },
 
   'POST /api/abone': async req => {
