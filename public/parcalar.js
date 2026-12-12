@@ -42,6 +42,11 @@ const oynatici = (v) => v.youtubeId
   ? [h('iframe.video', { src: `https://www.youtube-nocookie.com/embed/${v.youtubeId}?rel=0&playsinline=1`, title: v.baslik, allow: 'encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }),
     h('p.soluk', {}, `Örnek video, YouTube: ${v.kanal}`)]
   : [h('p.kutu.soluk', {}, 'Bu örnek kayda henüz video eklenmedi.')];
+// Olası nedenler: ilki açık gelir, diğerleri dokununca açılır.
+const nedenListesi = (liste = []) => liste.length > 0 && h('section.nedenler', {}, h('h2', {}, 'Ne olabilir?'),
+  liste.map((n, i) => h('details', { open: i === 0 }, h('summary', {}, h('span', {}, h('strong', {}, n.parca), h('span.soluk', {}, n.belirti))),
+    h('p', {}, n.aciklama), h('p', {}, h('strong', {}, 'Usta nasıl anlar? '), n.kontrol))),
+  h('p.soluk', {}, 'Yapay zekânın genel bilgisidir, teşhis değildir.'));
 const bas = (hedef, el) => { $(hedef).replaceChildren(...el.flat().filter(Boolean)); $(hedef).scrollTop = 0; };
 
 // Metin kutusuna mikrofon ekler. Tarayıcı desteklemiyorsa kutuyu olduğu gibi döndürür.

@@ -132,7 +132,7 @@ const uclar = {
       kanal: bilgi.kanal, baslik: bilgi.baslik,
       arac: metin(b.arac), belirti: metin(b.belirti), neden: metin(b.neden), cozum: metin(b.cozum, 800),
       bolge: ai.BOLGELER.includes(b.bolge) ? b.bolge : 'diger',
-      fiyatMin: sayi(b.fiyatMin), fiyatMax: sayi(b.fiyatMax), izlenme: 0, musteri: 0,
+      fiyatMin: sayi(b.fiyatMin), fiyatMax: sayi(b.fiyatMax), acik: b.acik === true, izlenme: 0, musteri: 0,
     };
     if (!kayit.belirti) throw new Hata(400, 'Belirti boş olamaz, müşteri seni bununla buluyor.');
     if (kayit.fiyatMin != null && kayit.fiyatMax != null && kayit.fiyatMin > kayit.fiyatMax) {
@@ -141,6 +141,16 @@ const uclar = {
     db.videolar.unshift(kayit);
     yaz(db);
     return kayit;
+  },
+
+  'POST /api/gorunurluk': async (req) => {
+    const b = await govde(req);
+    const db = oku();
+    const v = bul(db.videolar, b.id, 'Video');
+    if (v.ustaId !== b.ustaId) throw new Hata(403, 'Bu video sana ait değil.');
+    v.acik = b.acik === true;
+    yaz(db);
+    return { acik: v.acik };
   },
 
   'POST /api/sil': async (req) => {
@@ -158,7 +168,9 @@ const uclar = {
     const sikayet = metin(b.sikayet, 1000);
     if (sikayet.length < 5) throw new Hata(400, 'Arızayı birkaç kelimeyle anlat.');
     const db = oku();
-    const s = await ai.esles({ sikayet, soru: metin(b.soru), cevap: metin(b.cevap), usta, liste: db.videolar });
+    const s = await ai.esles({ sikayet, soru: metin(b.soru), cevap: metin(b.cevap), usta,
+      // Usta izin vermediyse videosu diğer ustaların aramasına hiç girmez.
+      liste: usta ? db.videolar.filter((v) => v.acik) : db.videolar });
     const harita = new Map(db.videolar.map((v) => [v.id, v]));
     const gorulen = new Set();
     const sonuclar = s.sonuclar

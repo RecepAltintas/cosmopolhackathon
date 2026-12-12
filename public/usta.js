@@ -65,11 +65,20 @@ function uVideolar() {
     h('div.izgara', {}, v.map((x) => h('article.karo', {},
       x.youtubeId ? h('img', { src: '/kapak/' + x.id, alt: '' }) : bolgeAraba(x.bolge),
       h('div.alt', {}, h('strong', {}, x.neden || x.baslik), `${x.izlenme} inceleme, ${x.musteri} müşteri`),
+      h('button.gorunur' + (x.acik ? '.acik' : ''), {
+        'aria-label': x.acik ? 'Diğer ustalara açık. Kapatmak için dokun' : 'Sadece kabul ettiğin müşteriye açık. Ustalara açmak için dokun',
+        onclick: dene(async () => {
+          await api('gorunurluk', { id: x.id, ustaId: U.id, acik: !x.acik });
+          await ustaSec(U.id);
+          bildir(x.acik ? 'Artık sadece kabul ettiğin müşteri görür.' : 'Artık diğer ustalar da görür.');
+        }),
+      }, ikon(x.acik ? 'profil' : 'kilit'), x.acik ? 'Açık' : 'Kapalı'),
       x.youtubeId && h('button.sil', { 'aria-label': 'Videoyu sil', onclick: dene(async () => {
         if (!confirm('Bu video listenden silinsin mi?')) return;
         await api('sil', { id: x.id });
         await ustaSec(U.id);
       }) }, ikon('sil'))))),
+    v.length > 0 && h('p.soluk', {}, 'Kapalı videoyu sadece işini kabul ettiğin müşteri görür. Değiştirmek için üstüne dokun.'),
     v.length > 0 && h('p.soluk', {}, 'Başlangıç sayıları örnek veridir.'),
   );
 }
@@ -86,6 +95,7 @@ function uEkle() {
       finally { b.disabled = false; b.textContent = yazi; }
     }) },
     alan('YouTube linki', url),
+    h('p.soluk', {}, 'YouTube’da da gizli kalsın istiyorsan videoyu “Liste dışı” yükle.'),
     h('div.alan', {}, 'Müşteri ne diyerek geldi, sen ne yaptın?', sesli(anlatim)),
     h('p.soluk', {}, 'Bir iki cümle yeter. Videonun transkriptini de yapıştırabilirsin.'),
     h('button.dugme', {}, 'Kartı hazırla')));
@@ -97,6 +107,7 @@ function uKart(k) {
     neden: h('input', { value: k.neden }), cozum: h('textarea', { value: k.cozum }),
     fiyatMin: h('input', { type: 'number', min: 0 }), fiyatMax: h('input', { type: 'number', min: 0 }),
   };
+  const secenek = (deger, ad, alt, secili) => h('label.secenek', {}, h('input', { type: 'radio', name: 'gorunur', value: deger, checked: secili }), h('span', {}, h('strong', {}, ad), h('span.soluk', {}, alt)));
   uEkran(
     geri('Baştan ekle', uEkle),
     h('h1', {}, 'Kartını kontrol et'),
@@ -106,13 +117,16 @@ function uKart(k) {
       const b = e.submitter;
       b.disabled = true;
       try {
-        await api('videolar', { youtubeId: k.youtubeId, ustaId: U.id, bolge: k.bolge, ...Object.fromEntries(Object.entries(g).map(([a, el]) => [a, el.value])) });
+        await api('videolar', { youtubeId: k.youtubeId, ustaId: U.id, bolge: k.bolge, acik: e.target.elements.gorunur.value === 'ustalar', ...Object.fromEntries(Object.entries(g).map(([a, el]) => [a, el.value])) });
         await ustaSec(U.id, 'videolar');
         bildir('Videon yayında.');
       } finally { b.disabled = false; }
     }) },
     alan('Müşteri ne fark eder?', g.belirti), alan('Araç', g.arac), alan('Sorun neymiş?', g.neden), alan('Ne yaptın?', g.cozum),
     h('div.ikili', {}, alan('En az (TL)', g.fiyatMin), alan('En çok (TL)', g.fiyatMax)),
+    h('fieldset', {}, h('legend', {}, 'Bu videoyu kim görsün?'),
+      secenek('musteri', 'Sadece kabul ettiğim müşteri', 'UstaGöster’de başka kimse göremez.', true),
+      secenek('ustalar', 'Diğer ustalar da', 'Çözüm arayan ustalar da izleyebilir.', false)),
     h('button.dugme', {}, 'Yayınla')),
   );
 }
@@ -122,7 +136,7 @@ function uCozum() {
   const sonuc = h('div.yigin', { 'aria-live': 'polite' });
   uEkran(
     h('h1', {}, 'Takıldığın arızayı sor'),
-    h('p.soluk', {}, 'Benzerini çözmüş ustaların ne yaptığını gör.'),
+    h('p.soluk', {}, 'Videosunu ustalara açanların ne yaptığını gör.'),
     h('form', { onsubmit: dene(async (e) => {
       e.preventDefault();
       const b = e.submitter;
@@ -132,8 +146,9 @@ function uCozum() {
       try {
         const s = await api('esles', { sikayet: U.ara, mod: 'usta' });
         sonuc.replaceChildren(...[
-          !s.sonuclar.length && h('p.kutu', {}, 'Benzer bir tamir bulunamadı. Aracı ve ne zaman olduğunu ekleyip tekrar dene.'),
+          !s.sonuclar.length && h('p.kutu', {}, 'Ustalara açık videolarda benzeri yok. Aracı ve ne zaman olduğunu ekleyip tekrar dene.'),
           s.kaynak === 'yedek' && h('p.kutu', {}, 'Yapay zekâya ulaşılamadı, sonuçlar kelime benzerliğine göre.'),
+          nedenListesi(s.nedenler),
           ...s.sonuclar.map(cozumKarti)].filter(Boolean));
       } finally { b.disabled = false; b.textContent = 'Çözüm ara'; }
     }) }, sesli(kutu), h('button.dugme', {}, 'Çözüm ara')),

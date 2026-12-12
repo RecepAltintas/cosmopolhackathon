@@ -37,6 +37,7 @@ const BOLGELER = ['motor', 'direksiyon', 'on', 'arka', 'diger'];
 const KART = nesne({ arac: S, belirti: S, neden: S, cozum: S, bolge: { type: 'string', enum: BOLGELER } });
 const ESLESME = nesne({
   ozet: S, soru: S, uyari: S,
+  nedenler: { type: 'array', items: nesne({ parca: S, belirti: S, aciklama: S, kontrol: S }) },
   sonuclar: { type: 'array', items: nesne({ id: S, uyum: { type: 'string', enum: ['yüksek', 'orta'] }, neden: S }) },
 });
 
@@ -56,7 +57,7 @@ VERİ: ${JSON.stringify({ baslik, kanal, anlatim })}`;
 const bellek = new Map();
 
 async function esles({ sikayet, soru, cevap, usta, liste }) {
-  if (!liste.length) return { ozet: '', soru: '', uyari: '', sonuclar: [], kaynak: 'yedek' };
+  if (!liste.length) return { ozet: '', soru: '', uyari: '', nedenler: [], sonuclar: [], kaynak: 'yedek' };
   const kartlar = liste.map(({ id, arac, belirti, neden, cozum }) => ({ id, arac, belirti, neden, cozum }));
   const veri = JSON.stringify({ sikayet, sorulan: soru, cevap, kartlar });
   const anahtar = (usta ? 'u' : 'm') + veri;
@@ -68,12 +69,17 @@ Kurallar:
 - Gerçekten benzeyen en fazla 4 kartı en benzerden başlayarak sırala. Benzeyen yoksa sonuclar boş dizi olsun, zorlama.
 - Her sonuçta neden: neden benzediğini anlatan tek kısa cümle. Kesin teşhis koyma.
 - ozet: şikâyeti en fazla 10 kelimelik tarafsız bir cümleyle yaz, "siz", "aracınız", "arabam" deme. Örnek: "Arka sağdan, kasiste tık tık ses geliyor."
+- Şikâyette birbirinden ayrı birkaç arıza olabilir. O zaman her arıza için en az bir benzer kart bulmaya çalış ve neden alanında hangisine uyduğunu söyle.
+- nedenler: şikâyete yol açabilecek 2-4 olası neden, en olasıdan başla. Birden fazla arıza varsa her biri için en az bir neden yaz. Emin olmadığını yazma, uydurma.
+  parca: parçanın ustaların kullandığı adı. belirti: şikâyetin hangi kısmını açıkladığı, 2-4 kelime.
+  aciklama: parça ne iş yapar, bozulunca bu belirti neden çıkar. 2 kısa cümle. Teknik terimi kullan ama hemen yanında günlük dille açıkla.
+  kontrol: ${usta ? 'ustanın bunu diğer nedenlerden nasıl ayıracağı, hangi kontrol veya ölçüm' : 'ustanın bunu nasıl kontrol edeceği. Müşteriye arabanın altına girme, söküm veya tehlikeli bir deneme önerme'}. 1 kısa cümle.
 - soru: cevap boşsa ve sonucu değiştirecek bir bilgi eksikse tek kısa soru, yoksa boş metin.
 - uyari: yalnızca fren, direksiyon, hararet, yakıt kokusu veya duman gibi sürüşü tehlikeli yapan bir durum varsa tek kısa cümle, yoksa boş metin.
 - Sade Türkçe yaz, karşındakine "siz" de.
 VERİ: ${veri}`;
   try {
-    const c = { ...(await sor(prompt, ESLESME, 30000)), kaynak: 'ai' };
+    const c = { ...(await sor(prompt, ESLESME, 45000)), kaynak: 'ai' };
     if (bellek.size > 200) bellek.clear();
     bellek.set(anahtar, c);
     return c;
@@ -106,7 +112,7 @@ function yedekEsles(metin, liste) {
     .sort((x, y) => y.ortak - x.ortak)
     .slice(0, 4)
     .map((x) => ({ id: x.id, uyum: x.ortak > 1 ? 'yüksek' : 'orta', neden: 'Anlattığınız belirtiyle ortak kelimeler var.' }));
-  return { ozet: '', soru: '', uyari: '', sonuclar, kaynak: 'yedek' };
+  return { ozet: '', soru: '', uyari: '', nedenler: [], sonuclar, kaynak: 'yedek' };
 }
 
 module.exports = { BOLGELER, kartCikar, esles, yedekEsles };

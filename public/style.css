@@ -158,3 +158,28 @@ textarea { min-height: 76px; resize: none; }
   .telefon { width: 100%; max-width: 400px; height: 88vh; border-width: 6px; border-radius: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .ekran > *, .araba .secili .halka { animation: none; } }
+
+/* Arıza seçimi ve olası nedenler */
+.cip { min-height: 40px; }
+.cip[aria-pressed=true] { background: var(--sari); border-color: var(--sari); color: var(--murekkep); font-weight: 600; }
+.altta { position: sticky; bottom: -24px; margin: 0 -18px -24px; padding: 10px 18px 18px; background: var(--zemin); }
+.altta .dugme { width: 100%; }
+.nedenler { display: flex; flex-direction: column; gap: 9px; }
+.nedenler details { border-radius: 16px; background: var(--yuzey); }
+.nedenler summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; padding: 10px 15px; cursor: pointer; list-style: none; }
+.nedenler summary::-webkit-details-marker { display: none; }
+.nedenler summary::after { content: "+"; font: 600 24px/1 var(--baslik); }
+.nedenler details[open] summary::after { content: "–"; }
+.nedenler summary strong { display: block; font: 600 17px/1.2 var(--baslik); }
+.nedenler details p { padding: 0 15px 12px; }
+
+/* Videoyu kim görsün */
+fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+legend { margin-bottom: 8px; font: 600 18px/1.2 var(--baslik); }
+.secenek { display: flex; align-items: flex-start; gap: 11px; padding: 13px 14px; border: 2px solid transparent; border-radius: 16px; background: var(--yuzey); cursor: pointer; }
+.secenek:has(:checked) { border-color: var(--sari); }
+.secenek input { flex: 0 0 20px; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--sari); }
+.secenek strong, .secenek .soluk { display: block; }
+.karo .gorunur { position: absolute; top: 7px; left: 7px; z-index: 1; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px 0 8px; border-radius: 18px; background: rgb(0 0 0 / .76); color: #fff; font-size: 13px; font-weight: 600; }
+.karo .gorunur.acik { background: var(--sari); color: var(--murekkep); }
+.karo .gorunur svg { width: 16px; height: 16px; }

@@ -1,7 +1,9 @@
-const bosM = () => ({ metin: '', yer: null, sikayet: '', soru: '', cevap: '', sonuc: null, kisi: { ad: '', telefon: '' } });
+const bosM = () => ({ metin: '', yer: [], ariza: [], zaman: [], sikayet: '', soru: '', cevap: '', sonuc: null, kisi: { ad: '', telefon: '' } });
 const M = bosM();
 const mEkran = (...el) => bas('#musteri', el);
 const YER = { 'on-sol': 'Ön sol', 'on-sag': 'Ön sağ', direksiyon: 'Direksiyon', motor: 'Motor', 'arka-sol': 'Arka sol', 'arka-sag': 'Arka sağ' };
+const ARIZA = ['Tık tık ses', 'Vuruntu', 'Cızırtı', 'Uğultu', 'Titreme', 'Bir yana çekme', 'Hararet', 'Marş basmıyor'];
+const ZAMAN = ['Virajda', 'Kasiste', 'Frende', 'Hızlanınca', 'Soğukken'];
 const DURUM = { bekliyor: 'Ustanın cevabı bekleniyor', kabul: 'Usta işi aldı', red: 'Usta bu işi alamadı' };
 const tamSikayet = () => [M.sikayet, M.cevap].filter(Boolean).join('. ');
 
@@ -9,30 +11,39 @@ async function mAna() {
   const talepler = await api('taleplerim');
   M.ekran = 'ana';
   adim({ kabul: 4, bekliyor: 3 }[talepler[0]?.durum] ?? 0);
-  const kutu = h('textarea', { placeholder: 'Nasıl bir ses, ne zaman çıkıyor?', 'aria-label': 'Şikâyetin', required: true, maxlength: 900, value: M.metin, oninput: () => { M.metin = kutu.value; } });
+  const kutu = h('textarea', { placeholder: 'Eklemek istediğin var mı? Araba modeli, ne zamandır sürüyor…', 'aria-label': 'Şikâyetin', maxlength: 900, value: M.metin, oninput: () => { M.metin = kutu.value; } });
   const yerler = h('div.yerler', { role: 'group', 'aria-label': 'Sorun nerede?' });
-  const ciz = () => yerler.replaceChildren(araba(M.yer ? [M.yer] : []), ...Object.entries(YER).map(([k, ad]) =>
-    h('button.yer.' + k, { type: 'button', 'aria-pressed': String(M.yer === k), onclick: () => { M.yer = M.yer === k ? null : k; ciz(); yerler.querySelector('.' + k).focus(); } }, ad)));
+  const ciz = () => yerler.replaceChildren(araba(M.yer), ...Object.entries(YER).map(([k, ad]) =>
+    h('button.yer.' + k, { type: 'button', 'aria-pressed': String(M.yer.includes(k)), onclick: () => { M.yer = M.yer.includes(k) ? M.yer.filter((x) => x !== k) : [...M.yer, k]; ciz(); yerler.querySelector('.' + k).focus(); } }, ad)));
   ciz();
+  const secim = (alanAdi, liste, enFazla) => h('div.cipler', {}, liste.map((ad) => h('button.cip', {
+    type: 'button', 'aria-pressed': String(M[alanAdi].includes(ad)),
+    onclick: (e) => {
+      const secili = M[alanAdi].includes(ad);
+      if (!secili && M[alanAdi].length >= enFazla) return bildir(`En fazla ${enFazla} seçebilirsin. Birini kaldırıp tekrar dene.`);
+      M[alanAdi] = secili ? M[alanAdi].filter((x) => x !== ad) : [...M[alanAdi], ad];
+      e.currentTarget.setAttribute('aria-pressed', String(!secili));
+    },
+  }, ad)));
   mEkran(
-    h('h1', {}, 'Ses nereden geliyor?'),
+    h('h1', {}, 'Sorun nerede?'),
     talepler.slice(0, 2).map((t) => h('div.kutu.yigin', {},
       h('div', {}, h('h3', {}, DURUM[t.durum]), h('p.soluk', {}, t.ozet)),
       t.durum === 'kabul' && h('button.dugme', { onclick: () => mIletisim(t) }, 'Ustayı gör'))),
     h('form', { onsubmit: (e) => {
       e.preventDefault();
       M.metin = kutu.value.trim();
-      M.sikayet = (M.yer ? YER[M.yer] + ': ' : '') + M.metin;
+      if (!M.metin && !M.ariza.length) return bildir('Bir arıza seç ya da yazarak anlat.');
+      M.sikayet = (M.yer.length ? M.yer.map((k) => YER[k]).join(', ') + ': ' : '')
+        + [M.ariza.join(' ve ') + (M.ariza.length && M.zaman.length ? ` (${M.zaman.join(', ').toLocaleLowerCase('tr')})` : M.zaman.join(', ')), M.metin].filter(Boolean).join('. ');
       M.soru = M.cevap = '';
       mAra();
     } },
-    yerler, sesli(kutu),
-    h('div.cipler', {}, ['Tık tık ses', 'Cızırtı', 'Titreme', 'Virajda', 'Kasiste'].map((c) =>
-      h('button.cip', { type: 'button', onclick: () => {
-        const eski = kutu.value.trim();
-        kutu.value = M.metin = eski ? `${eski}, ${c.toLocaleLowerCase('tr')}` : c;
-      } }, c))),
-    h('button.dugme', {}, 'Ustamı bul')),
+    yerler,
+    h('div.yigin', {}, h('h3', {}, 'Ne oluyor? ', h('span.soluk', {}, 'En fazla 3')), secim('ariza', ARIZA, 3)),
+    h('div.yigin', {}, h('h3', {}, 'Ne zaman?'), secim('zaman', ZAMAN, 3)),
+    sesli(kutu),
+    h('div.altta', {}, h('button.dugme', {}, 'Ustamı bul'))),
   );
 }
 
@@ -41,8 +52,8 @@ async function mAra() {
   adim(1);
   mEkran(
     h('p.soz', {}, M.cevap || M.sikayet),
-    h('div.tarama', {}, araba(M.yer ? [M.yer] : ['motor', 'on-sag', 'arka-sol'])),
-    h('h2', { role: 'status' }, 'Aynı sesi susturmuş usta aranıyor'),
+    h('div.tarama', {}, araba(M.yer.length ? M.yer : ['motor', 'on-sag', 'arka-sol'])),
+    h('h2', { role: 'status' }, 'Olası nedenler ve bu derdi bilen ustalar aranıyor'),
   );
   try {
     M.sonuc = await api('esles', { sikayet: M.sikayet, soru: M.soru, cevap: M.cevap });
@@ -62,6 +73,7 @@ function mSonuc() {
       h('div', {}, h('strong', {}, s.soru), h('div.cevap', {}, cevap, h('button', { 'aria-label': 'Cevabı gönder' }, ikon('ileri'))))),
     s.uyari && h('p.kutu.uyari', {}, ikon('uyari'), h('span', {}, s.uyari)),
     s.kaynak === 'yedek' && h('p.kutu', {}, 'Yapay zekâya ulaşılamadı, sonuçlar kelime benzerliğine göre.'),
+    nedenListesi(s.nedenler),
     h('h2', {}, s.sonuclar.length ? 'Bu derdi bilen ustalar' : 'Benzer bir tamir bulamadık'),
     !s.sonuclar.length && h('p', {}, 'Sesin nereden ve ne zaman geldiğini ekleyip tekrar dene.'),
     s.sonuclar.map((v, i) => h('button.eslesen' + (i ? '' : '.ilk'), { onclick: () => mDetay(v) },
@@ -94,7 +106,7 @@ function mDetay(v) {
       b.disabled = true;
       try {
         const t = await api('talep', { videoId: v.id, sikayet: tamSikayet(), ozet: M.sonuc.ozet, ...M.kisi });
-        M.metin = ''; M.yer = null;
+        M.metin = ''; M.yer = []; M.ariza = []; M.zaman = [];
         await ustaSec(t.ustaId, 'talepler');
         await mAna();
         bildir('Talebin ustaya gitti.');

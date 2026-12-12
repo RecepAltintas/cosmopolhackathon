@@ -72,7 +72,8 @@
       "fiyatMin": null,
       "fiyatMax": null,
       "izlenme": 0,
-      "musteri": 0
+      "musteri": 0,
+      "acik": true
     },
     {
       "id": "vc1334466",
@@ -88,7 +89,8 @@
       "fiyatMin": null,
       "fiyatMax": null,
       "izlenme": 0,
-      "musteri": 0
+      "musteri": 0,
+      "acik": true
     },
     {
       "id": "v5f87d912",
@@ -104,7 +106,8 @@
       "fiyatMin": null,
       "fiyatMax": null,
       "izlenme": 0,
-      "musteri": 0
+      "musteri": 0,
+      "acik": true
     },
     {
       "id": "v1e53b938",
@@ -120,7 +123,8 @@
       "fiyatMin": 1500,
       "fiyatMax": 3000,
       "izlenme": 87,
-      "musteri": 1
+      "musteri": 1,
+      "acik": false
     },
     {
       "id": "v01cab02d",
@@ -136,7 +140,8 @@
       "fiyatMin": null,
       "fiyatMax": null,
       "izlenme": 0,
-      "musteri": 0
+      "musteri": 0,
+      "acik": false
     },
     {
       "id": "v92043a51",
@@ -152,7 +157,8 @@
       "fiyatMin": 3000,
       "fiyatMax": 5000,
       "izlenme": 214,
-      "musteri": 6
+      "musteri": 6,
+      "acik": false
     },
     {
       "id": "vc3686188",
@@ -168,7 +174,8 @@
       "fiyatMax": 3500,
       "izlenme": 98,
       "musteri": 2,
-      "bolge": "on"
+      "bolge": "on",
+      "acik": true
     },
     {
       "id": "o2",
@@ -184,7 +191,8 @@
       "fiyatMax": 4500,
       "izlenme": 156,
       "musteri": 4,
-      "bolge": "arka"
+      "bolge": "arka",
+      "acik": true
     },
     {
       "id": "o4",
@@ -200,7 +208,8 @@
       "fiyatMax": 6000,
       "izlenme": 131,
       "musteri": 3,
-      "bolge": "motor"
+      "bolge": "motor",
+      "acik": false
     }
   ]
 }
